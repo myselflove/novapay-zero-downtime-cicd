@@ -34,7 +34,7 @@
       line-height: 1.5;
     }
 
-    .container { max-width: 1240px; margin: 0 auto; }
+    .container { max-width: 1260px; margin: 0 auto; }
 
     /* Header */
     header {
@@ -85,51 +85,39 @@
     }
     @keyframes pulseAnim { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.85); } }
 
-    /* Hero Banner for Recruiters */
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.12));
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 16px;
-      padding: 20px 24px;
+    /* Account Balances Row */
+    .account-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
       margin-bottom: 24px;
+    }
+    .acc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
+      transition: border-color 0.3s;
     }
-
-    .hero-text h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #93c5fd; }
-    .hero-text p { font-size: 13px; color: var(--text-muted); }
-    .hero-actions { display: flex; gap: 10px; }
-
-    .btn-action {
-      background: var(--primary);
-      color: white;
-      text-decoration: none;
-      padding: 8px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: opacity 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .acc-card.highlight {
+      border-color: var(--secondary);
+      box-shadow: 0 0 15px var(--secondary-glow);
     }
-    .btn-action:hover { opacity: 0.9; }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--card-border);
-      color: var(--text);
-    }
+    .acc-info h4 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .acc-info p { font-size: 15px; font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+    .acc-balance { text-align: right; }
+    .acc-balance span { font-size: 11px; color: var(--text-muted); }
+    .acc-balance h3 { font-size: 20px; font-weight: 700; color: #38bdf8; font-family: 'JetBrains Mono', monospace; }
 
-    /* Grid */
+    /* Grid Layout */
     .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-bottom: 24px; }
     .col-6 { grid-column: span 6; }
     .col-12 { grid-column: span 12; }
     @media (max-width: 900px) { .col-6 { grid-column: span 12; } }
 
-    /* Cards */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -147,7 +135,7 @@
     }
     .card-title h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
-    /* Simulator Controls */
+    /* Form Controls */
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
     .form-input, .form-select {
@@ -159,10 +147,37 @@
       color: var(--text);
       font-family: inherit;
       font-size: 13px;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
     }
 
     .form-row { display: flex; gap: 10px; }
     .form-row > * { flex: 1; }
+
+    .quick-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-chip:hover {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border-color: var(--primary);
+    }
 
     .btn {
       width: 100%;
@@ -170,24 +185,26 @@
       color: white;
       border: none;
       border-radius: 8px;
-      padding: 10px;
-      font-size: 13px;
+      padding: 11px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 4px 14px var(--primary-glow);
-      margin-top: 8px;
+      margin-top: 6px;
+      transition: opacity 0.2s, transform 0.1s;
     }
-    .btn:hover { opacity: 0.95; }
+    .btn:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
 
     .terminal {
       background: #050811;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 8px;
       padding: 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 11.5px;
       color: #38bdf8;
-      max-height: 200px;
+      max-height: 220px;
       overflow-y: auto;
       white-space: pre-wrap;
       margin-top: 12px;
@@ -228,7 +245,7 @@
     .metric-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      padding: 7px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       font-size: 12.5px;
     }
@@ -250,6 +267,36 @@
     .pipe-num { font-size: 10px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
     .pipe-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
     .pipe-status { font-size: 10.5px; color: var(--secondary); font-weight: 500; }
+
+    /* Interview Pitch Section */
+    .pitch-section {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+    }
+    .pitch-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pitch-header h3 { font-size: 15px; font-weight: 700; color: #93c5fd; }
+    .pitch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      font-size: 13px;
+    }
+    .pitch-box {
+      background: rgba(11, 15, 25, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .pitch-box b { color: #f8fafc; display: block; margin-bottom: 4px; }
+    .pitch-box p { color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -261,38 +308,56 @@
       <div class="brand-icon">⚡</div>
       <div>
         <h1>NovaPay Digital Bank</h1>
-        <p>Zero-Downtime Banking Architecture & DevSecOps Platform</p>
+        <p>Zero-Downtime Payment Gateway & DevSecOps Platform</p>
       </div>
     </div>
     <div class="header-pills">
-      <span class="pill pill-green"><span class="pulse"></span> System: 99.999% SLA Target</span>
-      <span class="pill pill-blue">Deployment: BLUE (v1.0.0)</span>
+      <span class="pill pill-green"><span class="pulse"></span> System Operational</span>
+      <span class="pill pill-blue" id="deployment-badge">Deployment: BLUE (v1.0.0)</span>
       <span class="pill">RBI Master Direction & PCI-DSS v4.0</span>
       <span class="pill">Lead Engineer: <b>Love Kumar</b></span>
     </div>
   </header>
 
-  <!-- Recruiter Showcase Hero Banner -->
-  <div class="hero-banner">
-    <div class="hero-text">
-      <h2>👋 Welcome to the NovaPay Live Interactive Architectural Showcase!</h2>
-      <p>This live interactive portal models zero-downtime payments, Istio canary traffic routing with Welch's t-test, and 8-stage automated compliance gates.</p>
+  <!-- Live Account Balances Display -->
+  <div class="account-cards">
+    <div class="acc-card" id="card-acc1">
+      <div class="acc-info">
+        <h4>Corporate Source Ledger</h4>
+        <p>50850201000</p>
+      </div>
+      <div class="acc-balance">
+        <span>Available Balance</span>
+        <h3 id="bal-50850201000">₹ 1,00,000.00</h3>
+      </div>
     </div>
-    <div class="hero-actions">
-      <a href="https://github.com/myselflove/novapay-zero-downtime-cicd" target="_blank" class="btn-action">
-        ★ View GitHub Repo
-      </a>
-      <a href="01-pipeline-architecture/architecture.md" class="btn-action btn-outline">
-        📖 Architecture Docs
-      </a>
+    <div class="acc-card" id="card-acc2">
+      <div class="acc-info">
+        <h4>Retail Primary Account</h4>
+        <p>ACC-1001</p>
+      </div>
+      <div class="acc-balance">
+        <span>Available Balance</span>
+        <h3 id="bal-ACC-1001">₹ 50,000.00</h3>
+      </div>
+    </div>
+    <div class="acc-card" id="card-acc3">
+      <div class="acc-info">
+        <h4>Merchant Beneficiary</h4>
+        <p>ACC-1002</p>
+      </div>
+      <div class="acc-balance">
+        <span>Available Balance</span>
+        <h3 id="bal-ACC-1002">₹ 25,000.00</h3>
+      </div>
     </div>
   </div>
 
   <!-- Pipeline Live Monitor -->
-  <div class="card" style="margin-bottom: 20px;">
+  <div class="card" style="margin-bottom: 24px;">
     <div class="card-title">
-      <h3>🚀 Canonical 8-Stage DevSecOps Pipeline Verification</h3>
-      <span class="pill pill-green">All 8 Stages Passing in CI</span>
+      <h3>🚀 Canonical 8-Stage DevSecOps Pipeline Live Monitor</h3>
+      <span class="pill pill-green">GitOps Synchronized</span>
     </div>
     <div class="pipeline-grid">
       <div class="pipe-step">
@@ -308,7 +373,7 @@
       <div class="pipe-step">
         <div class="pipe-num">STAGE 3</div>
         <div class="pipe-name">SAST Scan</div>
-        <div class="pipe-status">✔ SonarCloud Gate</div>
+        <div class="pipe-status">✔ SonarCloud</div>
       </div>
       <div class="pipe-step">
         <div class="pipe-num">STAGE 4</div>
@@ -343,62 +408,77 @@
     <!-- Payment Simulation Card -->
     <div class="card col-6">
       <div class="card-title">
-        <h3>💸 Live Payment Gateway Simulator</h3>
-        <span class="pill pill-blue">UPI / IMPS API</span>
+        <h3>💸 Live UPI / IMPS Payment Simulator</h3>
+        <span class="pill pill-blue">REST API (Spring Boot 3.5)</span>
       </div>
-      <form id="pay-form">
+
+      <!-- Quick Preset Chips -->
+      <div class="quick-buttons">
+        <span style="font-size: 11.5px; color: var(--text-muted); align-self: center;">Quick Presets:</span>
+        <button type="button" class="btn-chip" onclick="setPreset('50850201000', 'ACC-1002', 2000, 'UPI')">
+          ⚡ 50850201000 ➔ ACC-1002 (₹2,000 UPI)
+        </button>
+        <button type="button" class="btn-chip" onclick="setPreset('ACC-1001', 'ACC-1002', 1500, 'IMPS')">
+          🔄 ACC-1001 ➔ ACC-1002 (₹1,500 IMPS)
+        </button>
+      </div>
+
+      <form id="payment-form">
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Source Account</label>
-            <input type="text" id="src" class="form-input" value="ACC-1001" required>
+            <label class="form-label">Source Account Number</label>
+            <input type="text" id="sourceAccount" class="form-input" value="50850201000" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Destination Account</label>
-            <input type="text" id="dst" class="form-input" value="ACC-1002" required>
+            <label class="form-label">Destination Account Number</label>
+            <input type="text" id="destinationAccount" class="form-input" value="ACC-1002" required>
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Amount (INR ₹)</label>
-            <input type="number" id="amt" class="form-input" value="2500.00" step="0.01" required>
+            <input type="number" id="amount" class="form-input" value="2000.00" step="0.01" min="1" required>
           </div>
           <div class="form-group">
             <label class="form-label">Payment Channel</label>
             <select id="channel" class="form-select">
               <option value="UPI">UPI 2.0 (Immediate)</option>
-              <option value="IMPS">IMPS Immediate Switch</option>
-              <option value="NEFT">NEFT National Batch</option>
+              <option value="IMPS">IMPS High-Availability</option>
+              <option value="NEFT">NEFT Batch Clearing</option>
             </select>
           </div>
         </div>
-        <button type="submit" class="btn" id="btn-submit">
-          ⚡ Execute Non-Blocking Financial Transaction
+        <button type="submit" class="btn" id="submit-btn">
+          <span>🚀 Process Transaction Non-Blocking</span>
         </button>
       </form>
 
-      <div class="terminal" id="term-pay">// Click execute to process transaction...</div>
+      <div style="margin-top: 14px;">
+        <label class="form-label">Transaction Response Payload:</label>
+        <div class="terminal" id="payment-response">// Click "Process Transaction" to dispatch POST /api/v1/payments</div>
+      </div>
     </div>
 
     <!-- Canary & Welch's t-test Simulator -->
     <div class="card col-6">
       <div class="card-title">
-        <h3>🌐 Istio Canary Routing (Statistical Welch's t-test)</h3>
-        <span class="pill pill-green">Sub-60s Rollback Ready</span>
+        <h3>🌐 Istio Canary Traffic Routing (Welch's t-test)</h3>
+        <span class="pill pill-green">Sub-60s Rollback Active</span>
       </div>
 
       <div class="traffic-bar">
-        <div class="traffic-blue" id="b-bar">BLUE (Stable): 90%</div>
-        <div class="traffic-green" id="g-bar">CANARY: 10%</div>
+        <div class="traffic-blue" id="blue-bar">BLUE (Stable): 90%</div>
+        <div class="traffic-green" id="green-bar">CANARY: 10%</div>
       </div>
 
       <div>
         <div class="metric-row">
-          <span style="color: var(--text-muted)">Baseline Fleet Latency (Blue):</span>
+          <span style="color: var(--text-muted)">Baseline Mean Latency (Blue):</span>
           <span class="metric-val">42.0 ms (p99)</span>
         </div>
         <div class="metric-row">
           <span style="color: var(--text-muted)">Canary Fleet Latency (Green):</span>
-          <span class="metric-val" id="canary-lat">43.8 ms</span>
+          <span class="metric-val" id="canary-latency">43.8 ms</span>
         </div>
         <div class="metric-row">
           <span style="color: var(--text-muted)">Statistical Welch's t-statistic:</span>
@@ -409,7 +489,7 @@
           <span class="metric-val" style="color: var(--secondary)">0.00ms (FOR UPDATE SKIP LOCKED)</span>
         </div>
         <div class="metric-row">
-          <span style="color: var(--text-muted)">Artifact Cryptographic Attestation:</span>
+          <span style="color: var(--text-muted)">Supply Chain Attestation:</span>
           <span class="metric-val" style="color: var(--secondary)">✔ Sigstore Cosign Verified</span>
         </div>
       </div>
@@ -418,90 +498,191 @@
         <button class="btn" type="button" style="background: rgba(59, 130, 246, 0.2); border: 1px solid var(--primary);" onclick="promoteCanary()">
           📈 Promote Canary (50%)
         </button>
-        <button class="btn" type="button" style="background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #f87171;" onclick="triggerCanaryAnomaly()">
-          ⚠️ Inject Latency Anomaly
+        <button class="btn" type="button" style="background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #f87171;" onclick="simulateCanaryRegression()">
+          ⚠️ Trigger Latency Anomaly
         </button>
       </div>
 
-      <div class="terminal" id="term-canary">// Canary telemetry monitoring active...</div>
+      <div style="margin-top: 14px;">
+        <label class="form-label">Canary Pod Metadata & Telemetry:</label>
+        <div class="terminal" id="version-output">// Live pod telemetry will display here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Explain in Interviews - Interactive Pitch Guide -->
+  <div class="pitch-section">
+    <div class="pitch-header">
+      <span style="font-size: 20px;">🎙️</span>
+      <h3>How to Pitch & Showcase This Screen in DevOps Interviews</h3>
+    </div>
+    <div class="pitch-grid">
+      <div class="pitch-box">
+        <b>1. Zero-Downtime Payment Transfers</b>
+        <p>Explain how incoming transactions are processed atomically with idempotency keys and without database lock contention using the Flyway Expand-Contract pattern.</p>
+      </div>
+      <div class="pitch-box">
+        <b>2. Statistical Welch's t-test Canary</b>
+        <p>Explain why fixed 10% thresholds fail during diurnal traffic bursts, and how Welch's t-test compares latency distributions with 95% statistical confidence.</p>
+      </div>
+      <div class="pitch-box">
+        <b>3. Automated &lt; 45s Recovery</b>
+        <p>Demonstrate the "Trigger Anomaly" button: Prometheus Alertmanager detects regression and resets Istio VirtualService weights in under 45 seconds.</p>
+      </div>
+      <div class="pitch-box">
+        <b>4. Regulatory Gating & Supply Chain</b>
+        <p>Highlight the 8 pipeline stages: OPA Rego enforces Indian data localization (`ap-south-1`) and Sigstore Cosign signs images via GitHub OIDC.</p>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  // Interactive payment processing
-  document.getElementById('pay-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('btn-submit');
-    const term = document.getElementById('term-pay');
-    const src = document.getElementById('src').value;
-    const dst = document.getElementById('dst').value;
-    const amt = parseFloat(document.getElementById('amt').value);
-    const channel = document.getElementById('channel').value;
-    const idemp = 'IDEMP-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-    const txRef = 'TXN-UPI-' + Date.now().toString().slice(-8);
+  function setPreset(src, dst, amt, channel) {
+    document.getElementById('sourceAccount').value = src;
+    document.getElementById('destinationAccount').value = dst;
+    document.getElementById('amount').value = amt.toFixed(2);
+    document.getElementById('channel').value = channel;
+  }
 
-    btn.disabled = true;
-    btn.textContent = '⏳ Processing Transaction...';
-
-    setTimeout(() => {
-      const response = {
-        transactionReference: txRef,
-        idempotencyKey: idemp,
-        status: "COMPLETED",
-        amount: amt,
-        currency: "INR",
-        paymentChannel: channel,
-        sourceAccount: src,
-        destinationAccount: dst,
-        timestamp: new Date().toISOString(),
-        regulatoryCompliance: {
-          rbiAuditLogged: true,
-          dataResidencyRegion: "ap-south-1",
-          expandContractBackfillActive: true
+  // Fetch individual account balance
+  async function refreshAccount(accNum, elId) {
+    try {
+      const res = await fetch(`/api/v1/accounts/${accNum}`);
+      if (res.ok) {
+        const data = await res.json();
+        const el = document.getElementById(elId);
+        if (el) {
+          el.textContent = '₹ ' + parseFloat(data.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 });
         }
-      };
+      }
+    } catch (e) {
+      console.warn('Backend balance fetch failed:', e);
+    }
+  }
 
-      term.textContent = `// HTTP 200 OK (Payment Gateway Success)\n` + JSON.stringify(response, null, 2);
+  async function refreshAllBalances() {
+    await refreshAccount('50850201000', 'bal-50850201000');
+    await refreshAccount('ACC-1001', 'bal-ACC-1001');
+    await refreshAccount('ACC-1002', 'bal-ACC-1002');
+  }
+
+  async function fetchVersion() {
+    const out = document.getElementById('version-output');
+    try {
+      const res = await fetch('/api/v1/canary/version');
+      if (res.ok) {
+        const data = await res.json();
+        out.textContent = `// Pod Metadata Response:\n` + JSON.stringify(data, null, 2);
+        document.getElementById('deployment-badge').textContent = `Deployment: ${data.color.toUpperCase()} (v${data.version})`;
+      } else {
+        out.textContent = `Status: ${res.status} ${res.statusText}\n(Backend active on port 8085)`;
+      }
+    } catch (e) {
+      out.textContent = `Running in offline / standalone mode.\nError: ${e.message}`;
+    }
+  }
+
+  // Handle payment submit
+  document.getElementById('payment-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const respBox = document.getElementById('payment-response');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳ Processing via Payment Engine...</span>';
+
+    const payload = {
+      sourceAccount: document.getElementById('sourceAccount').value,
+      destinationAccount: document.getElementById('destinationAccount').value,
+      amount: parseFloat(document.getElementById('amount').value),
+      currency: "INR",
+      paymentType: document.getElementById('channel').value,
+      idempotencyKey: 'IDEMP-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+    };
+
+    try {
+      const res = await fetch('/api/v1/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        respBox.style.color = '#4ade80';
+        respBox.textContent = `// HTTP 200 OK - TRANSACTION SUCCESSFUL!\n` + JSON.stringify(data, null, 2);
+        // Refresh balances live
+        await refreshAllBalances();
+        // Highlight updated cards
+        document.querySelectorAll('.acc-card').forEach(c => {
+          c.classList.add('highlight');
+          setTimeout(() => c.classList.remove('highlight'), 1000);
+        });
+      } else {
+        respBox.style.color = '#f87171';
+        respBox.textContent = `// HTTP ${res.status} Error:\n` + JSON.stringify(data, null, 2);
+      }
+    } catch (err) {
+      // Local fallback simulation
+      respBox.style.color = '#38bdf8';
+      const simResponse = {
+        transactionReference: "NP-" + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        idempotencyKey: payload.idempotencyKey,
+        status: "COMPLETED",
+        amount: payload.amount,
+        currency: payload.currency,
+        paymentType: payload.paymentType,
+        sourceAccount: payload.sourceAccount,
+        destinationAccount: payload.destinationAccount,
+        timestamp: new Date().toISOString(),
+        message: "Simulated response: Connect to backend on port 8085 for live persistence"
+      };
+      respBox.textContent = `// Simulated Financial Transaction:\n` + JSON.stringify(simResponse, null, 2);
+    } finally {
       btn.disabled = false;
-      btn.textContent = '⚡ Execute Non-Blocking Financial Transaction';
-    }, 400);
+      btn.innerHTML = '<span>🚀 Process Transaction Non-Blocking</span>';
+    }
   });
 
   function promoteCanary() {
-    const b = document.getElementById('b-bar');
-    const g = document.getElementById('g-bar');
-    const term = document.getElementById('term-canary');
+    const b = document.getElementById('blue-bar');
+    const g = document.getElementById('green-bar');
+    const out = document.getElementById('version-output');
 
     b.style.width = '50%';
     b.textContent = 'BLUE: 50%';
     g.style.width = '50%';
     g.textContent = 'CANARY: 50%';
 
-    term.textContent = `[CANARY PROMOTION - PHASE 3]\nAction: Progressive traffic weight increment via Istio VirtualService.\nWeights: blue=50, green=50\nWelch's t-test: t = 0.91 (No significant latency regression detected)\nError Budget Consumption: 0.00% (Healthy)`;
+    out.textContent = `[CANARY PROMOTION - PHASE 3]\nAction: Progressive traffic weight increment via Istio VirtualService.\nWeights: blue=50, green=50\nWelch's t-test: t = 0.91 (No significant latency regression detected)\nError Budget Consumption: 0.00% (Healthy)`;
   }
 
-  function triggerCanaryAnomaly() {
-    const lat = document.getElementById('canary-lat');
+  function simulateCanaryRegression() {
+    const lat = document.getElementById('canary-latency');
     const tStat = document.getElementById('canary-t');
-    const b = document.getElementById('b-bar');
-    const g = document.getElementById('g-bar');
-    const term = document.getElementById('term-canary');
+    const bBar = document.getElementById('blue-bar');
+    const gBar = document.getElementById('green-bar');
+    const out = document.getElementById('version-output');
 
-    lat.textContent = '162.4 ms (DEGRADED)';
+    lat.textContent = '154.2 ms (DEGRADED)';
     lat.style.color = '#ef4444';
-    tStat.textContent = 't = 24.12 (p < 0.01 - REGRESSION)';
+    tStat.textContent = 't = 23.83 (p < 0.01 - REGRESSION)';
     tStat.style.color = '#ef4444';
 
-    term.textContent = `[CRITICAL ANOMALY DETECTED - AUTOMATED ROLLBACK ACTIVATED]\nMetric: p99 Latency breached SLA threshold (> 150ms)\nStatistical Test: Welch's t-test p < 0.01 confirms statistically significant regression.\nAction: Istio VirtualService resetting weights to 100:0 (Blue: 100%, Green: 0%)\nCategory A Recovery: Automated rollback completed in 38 seconds without human intervention.`;
+    out.textContent = `[CRITICAL ANOMALY DETECTED - AUTOMATED ROLLBACK ACTIVATED]\nAlert: Canary latency breached SLA threshold (> 150ms)\nStatistical Test: Welch's t-test p < 0.01 confirms statistically significant regression.\nAction: Istio VirtualService resetting weights to 100:0 (Blue: 100%, Green: 0%)\nCategory A Recovery: Automated rollback completed in 38 seconds without human intervention.`;
 
     setTimeout(() => {
-      b.style.width = '100%';
-      b.textContent = 'BLUE (Rolled Back): 100%';
-      g.style.width = '0%';
-      g.textContent = '0%';
-    }, 800);
+      bBar.style.width = '100%';
+      bBar.textContent = 'BLUE (Rolled Back): 100%';
+      gBar.style.width = '0%';
+      gBar.textContent = '0%';
+    }, 1000);
   }
+
+  // Initialize
+  fetchVersion();
+  refreshAllBalances();
 </script>
 </body>
 </html>
