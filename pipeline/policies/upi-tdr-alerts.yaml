@@ -1,0 +1,43 @@
+# ==============================================================================
+# NovaPay Digital Bank: UPI Technical Decline Rate (TDR) Prometheus Alert Rules
+# Mandated by NPCI UPI System Performance Standards (30-second rolling window)
+# ==============================================================================
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: novapay-upi-tdr-alerts
+  namespace: novapay-monitoring
+  labels:
+    role: alert-rules
+    app: novapay
+spec:
+  groups:
+    - name: novapay.upi.tdr
+      rules:
+        - alert: UPITechnicalDeclineRateCritical
+          expr: |
+            (
+              sum(rate(http_server_requests_seconds_count{app="novapay",uri="/api/v1/payments",status=~"5.."}[30s]))
+              /
+              sum(rate(http_server_requests_seconds_count{app="novapay",uri="/api/v1/payments"}[30s]))
+            ) * 100 > 2.0
+          for: 30s
+          labels:
+            severity: critical
+            tier: tier-1-payment-switch
+            regulatory_impact: true
+          annotations:
+            summary: "UPI Technical Decline Rate exceeded 2.0% threshold (SEV-1)"
+            description: "UPI TDR is currently {{ $value | printf \"%.2f\" }}% over a 30-second window, exceeding NPCI regulatory ceiling."
+            runbook_url: "https://github.com/myselflove/novapay-zero-downtime-cicd/blob/main/runbooks/incident-playbook.md"
+
+        - alert: UPISystemicLatencyDegradation
+          expr: |
+            histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{app="novapay",uri="/api/v1/payments"}[1m])) by (le)) > 0.500
+          for: 60s
+          labels:
+            severity: warning
+            tier: tier-1-payment-switch
+          annotations:
+            summary: "UPI p99 payment processing latency exceeded 500ms"
+            description: "p99 latency for payment processing endpoint is {{ $value | printf \"%.3f\" }}s."

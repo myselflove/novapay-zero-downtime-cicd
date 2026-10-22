@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: enforce-signed-images
+  annotations:
+    policies.kyverno.io/title: Enforce Cosign Keyless Signed Images
+    policies.kyverno.io/category: Supply Chain Security (SLSA Level 3)
+    policies.kyverno.io/severity: critical
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: verify-image-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/myselflove/novapay-zero-downtime-cicd/novapay-backend*"
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: https://token.actions.githubusercontent.com
+                    subject: https://github.com/myselflove/novapay-zero-downtime-cicd/.github/workflows/ci-pipeline.yml@refs/heads/main
+                    rekor:
+                      url: https://rekor.sigstore.dev

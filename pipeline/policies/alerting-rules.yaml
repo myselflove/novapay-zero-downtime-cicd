@@ -1,0 +1,46 @@
+groups:
+  - name: novapay-canary-and-production-alerts
+    rules:
+      - alert: NovaPayHighHTTP5xxRate
+        expr: sum(rate(http_server_requests_seconds_count{status=~"5.."}[1m])) / sum(rate(http_server_requests_seconds_count[1m])) * 100 > 5
+        for: 30s
+        labels:
+          severity: CRITICAL
+          category: CATEGORY_A_IMMEDIATE_ROLLBACK
+          service: novapay-backend
+        annotations:
+          summary: "NovaPay HTTP 500 error rate breached 5% threshold"
+          description: "Current error rate is {{ $value }}%. Triggering automated Category A rollback (< 60s target)."
+
+      - alert: NovaPayDBConnectionPoolExhaustion
+        expr: hikaricp_connections_active{pool="NovaPayPool"} / hikaricp_connections_max{pool="NovaPayPool"} * 100 > 85
+        for: 1m
+        labels:
+          severity: HIGH
+          category: CATEGORY_B_ESCALATED
+          service: novapay-backend
+        annotations:
+          summary: "PostgreSQL connection pool near exhaustion"
+          description: "Active connections exceed 85% of pool capacity. Risk of transaction starvation."
+
+      - alert: NovaPayPaymentGatewayTimeoutRate
+        expr: sum(rate(novapay_payment_failures_total{reason="gateway_timeout"}[1m])) / sum(rate(novapay_payment_requests_total[1m])) * 100 > 10
+        for: 1m
+        labels:
+          severity: CRITICAL
+          category: CATEGORY_A_IMMEDIATE_ROLLBACK
+          service: novapay-backend
+        annotations:
+          summary: "Downstream payment gateway timeout rate exceeds 10%"
+          description: "UPI/IMPS switch degradation detected. Tripping Resilience4j circuit breaker."
+
+      - alert: NovaPayCanaryLatencyRegression
+        expr: histogram_quantile(0.99, sum(rate(novapay_payment_latency_seconds_bucket{color="green"}[1m])) by (le)) * 1000 > 300
+        for: 2m
+        labels:
+          severity: HIGH
+          category: CATEGORY_B_ESCALATED
+          service: novapay-backend
+        annotations:
+          summary: "Canary p99 latency exceeded 300ms SLA"
+          description: "Canary latency at {{ $value }}ms violates SLA. Pausing canary traffic progression."

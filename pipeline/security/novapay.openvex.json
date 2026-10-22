@@ -1,0 +1,36 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/myselflove/novapay-zero-downtime-cicd/security/vex/novapay-2026-001",
+  "author": "NovaPay DevSecOps Team",
+  "role": "Product Security Engineer",
+  "timestamp": "2026-10-16T12:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47884"
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_executed",
+      "impact_statement": "NovaPay is an API-first headless banking backend returning application/json DTOs via Jackson. XsltView is never instantiated or configured in the Spring ApplicationContext, and no wildcard view-rendering mappings exist."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47890"
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_executed",
+      "impact_statement": "NovaPay does not implement Server-Sent Events (SSE), text/event-stream media types, SseEmitter, or view fragment rendering. All endpoints are strictly synchronous request-response JSON handlers."
+    }
+  ]
+}
