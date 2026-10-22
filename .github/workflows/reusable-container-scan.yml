@@ -1,0 +1,44 @@
+name: Reusable Container Scan & SBOM
+
+on:
+  workflow_call:
+    inputs:
+      image_name:
+        required: true
+        type: string
+      image_tag:
+        required: true
+        type: string
+      fail_on_cve_level:
+        required: false
+        type: string
+        default: "CRITICAL"
+
+jobs:
+  container-scan:
+    name: "Trivy Scan & SBOM Attestation"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Blocking Trivy Container Vulnerability Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ inputs.image_name }}:${{ inputs.image_tag }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: false
+          severity: '${{ inputs.fail_on_cve_level }},HIGH'
+
+      - name: Generate Genuine CycloneDX SBOM
+        run: |
+          chmod +x pipeline/scripts/generate-sbom.sh
+          ./pipeline/scripts/generate-sbom.sh "${{ inputs.image_tag }}"
+
+      - name: Archive SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-sbom-${{ inputs.image_tag }}
+          path: pipeline/artifacts/sbom/cyclonedx-sbom-${{ inputs.image_tag }}.json
+          retention-days: 14

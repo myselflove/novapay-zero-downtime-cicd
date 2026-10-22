@@ -1,0 +1,359 @@
+name: NovaPay Continuous Delivery - Staging (Disposable GitOps)
+
+on:
+  workflow_run:
+    workflows: ["NovaPay Production-Grade CI Pipeline"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+  actions: read
+
+jobs:
+  deploy-staging:
+    name: "Automated Deploy to Staging (Disposable GitOps)"
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Resolve Upstream CI Run ID
+        id: resolve-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            echo "Workflow triggered via workflow_dispatch. Resolving latest successful CI run..."
+            RUN_ID=$(gh run list --workflow "ci-pipeline.yml" --status success --branch main --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+            echo "::error::Could not resolve a successful upstream CI run ID."
+            exit 1
+          fi
+          echo "Target CI Run ID: ${RUN_ID}"
+          echo "target_run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Download Image Metadata from Upstream CI Run
+        uses: actions/download-artifact@v4
+        with:
+          name: novapay-image-metadata
+          path: pipeline/artifacts/reports/
+          run-id: ${{ steps.resolve-run.outputs.target_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Cosign
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.8.2
+
+      - name: Log in to GitHub Container Registry for Cosign
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Verify Keyless Signature of Candidate Digest
+        id: verify-sig
+        run: |
+          if [ ! -f "pipeline/artifacts/reports/image-metadata.json" ]; then
+            echo "::error::image-metadata.json artifact from CI run ${{ steps.resolve-run.outputs.target_run_id }} not found."
+            exit 1
+          fi
+          IMAGE_REF=$(python3 -c "import json; d = json.load(open('pipeline/artifacts/reports/image-metadata.json')); print(d.get('image_ref', ''))")
+          IMAGE_DIGEST=$(python3 -c "import json; d = json.load(open('pipeline/artifacts/reports/image-metadata.json')); print(d.get('image_digest', ''))")
+          IMAGE_REPO=$(python3 -c "import json; d = json.load(open('pipeline/artifacts/reports/image-metadata.json')); print(d.get('image_repository') or d.get('image_repo', ''))")
+          EXPECTED_IDENTITY="https://github.com/myselflove/novapay-zero-downtime-cicd/.github/workflows/ci-pipeline.yml@refs/heads/main"
+          EXPECTED_ISSUER="https://token.actions.githubusercontent.com"
+
+          echo "Verifying cryptographic signature of ${IMAGE_REF} before staging deployment..."
+          cosign verify \
+            --certificate-identity "${EXPECTED_IDENTITY}" \
+            --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+            "${IMAGE_REF}"
+          echo "Pre-promotion signature verification PASSED for ${IMAGE_REF}."
+          echo "image_ref=${IMAGE_REF}" >> "$GITHUB_OUTPUT"
+          echo "image_digest=${IMAGE_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "image_repo=${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
+
+      - name: Provision Disposable Kind Kubernetes Cluster
+        run: |
+          echo "Checking for kind CLI..."
+          if ! command -v kind &>/dev/null; then
+            echo "Installing kind binary..."
+            sudo curl -sLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.22.0/kind-linux-amd64
+            sudo chmod +x /usr/local/bin/kind
+          fi
+          echo "Creating disposable Kind Kubernetes cluster for authentic staging GitOps deployment..."
+          kind create cluster --name novapay-staging --wait 120s
+          docker exec novapay-staging-control-plane sh -c "printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > /etc/resolv.conf" || true
+          kubectl cluster-info
+          kubectl wait --for=condition=Ready nodes --all --timeout=60s
+          kubectl -n kube-system rollout restart deployment/coredns || true
+          kubectl -n kube-system rollout status deployment/coredns --timeout=60s || true
+          echo "Kind staging cluster active and ready."
+
+      - name: Pre-load Verified Candidate Image into Kind Node
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE_REF="${{ steps.verify-sig.outputs.image_ref }}"
+          IMAGE_REPO="${{ steps.verify-sig.outputs.image_repo }}"
+          IMAGE_TAG="staging"
+
+          echo "Pulling verified candidate image: ${IMAGE_REF}..."
+          docker pull "${IMAGE_REF}"
+          docker tag "${IMAGE_REF}" "${IMAGE_REPO}:${IMAGE_TAG}"
+          docker tag "${IMAGE_REF}" "${IMAGE_REPO}:latest"
+
+          echo "Pre-fetching Argo CD and Redis component images..."
+          docker pull public.ecr.aws/docker/library/redis:8.2.3-alpine || docker pull redis:alpine || true
+          docker pull quay.io/argoproj/argocd:v3.5.5 || true
+
+          echo "Loading verified image and Argo CD dependencies directly into Kind cluster nodes..."
+          kind load docker-image "${IMAGE_REPO}:${IMAGE_TAG}" --name novapay-staging
+          kind load docker-image "${IMAGE_REPO}:latest" --name novapay-staging
+          kind load docker-image "${IMAGE_REF}" --name novapay-staging 2>/dev/null || true
+          kind load docker-image public.ecr.aws/docker/library/redis:8.2.3-alpine --name novapay-staging 2>/dev/null || true
+          kind load docker-image quay.io/argoproj/argocd:v3.5.5 --name novapay-staging 2>/dev/null || true
+
+          echo "Verifying image availability inside Kind control plane node via crictl..."
+          docker exec novapay-staging-control-plane crictl images
+
+          kubectl create namespace novapay-staging || true
+          kubectl create secret docker-registry ghcr-secret \
+            --namespace novapay-staging \
+            --docker-server=ghcr.io \
+            --docker-username="${{ github.actor }}" \
+            --docker-password="${{ secrets.GITHUB_TOKEN }}" \
+            --docker-email="${{ github.actor }}@users.noreply.github.com" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl patch serviceaccount default -n novapay-staging -p '{"imagePullSecrets": [{"name": "ghcr-secret"}]}' || true
+          echo "Image loaded and pull credentials pre-configured in novapay-staging namespace."
+
+      - name: Install Istio CustomResourceDefinitions
+        run: |
+          echo "Installing Istio CRDs for VirtualService and DestinationRule manifest validation..."
+          kubectl apply -f https://raw.githubusercontent.com/istio/istio/master/manifests/charts/base/files/crd-all.gen.yaml
+          kubectl wait --for=condition=Established crd/virtualservices.networking.istio.io --timeout=60s
+          kubectl wait --for=condition=Established crd/destinationrules.networking.istio.io --timeout=60s
+          echo "Istio networking CRDs successfully established."
+
+      - name: Configure Trusted TLS Certificates for Argo CD Server
+        run: |
+          echo "Generating local Certificate Authority and server certificate for Argo CD TLS verification..."
+          mkdir -p /tmp/tls
+          openssl req -x509 -newkey rsa:2048 -sha256 -days 30 -nodes \
+            -keyout /tmp/tls/ca.key -out /tmp/tls/ca.crt \
+            -subj "/CN=NovaPay Staging Root CA"
+
+          sudo cp /tmp/tls/ca.crt /usr/local/share/ca-certificates/novapay-ca.crt
+          sudo update-ca-certificates
+
+          openssl req -newkey rsa:2048 -nodes -keyout /tmp/tls/server.key -out /tmp/tls/server.csr \
+            -subj "/CN=127.0.0.1"
+
+          openssl x509 -req -in /tmp/tls/server.csr -CA /tmp/tls/ca.crt -CAkey /tmp/tls/ca.key -CAcreateserial \
+            -out /tmp/tls/server.crt -days 30 -sha256 \
+            -extfile <(printf "subjectAltName=IP:127.0.0.1,DNS:localhost")
+
+          openssl verify -CAfile /tmp/tls/ca.crt /tmp/tls/server.crt
+
+          kubectl create namespace argocd
+          kubectl -n argocd create secret tls argocd-server-tls \
+            --cert=/tmp/tls/server.crt \
+            --key=/tmp/tls/server.key
+          echo "Trusted TLS secret injected into namespace argocd."
+
+      - name: Deploy Argo CD & Synchronize Application (Strict TLS Enforced)
+        id: deploy-argocd
+        run: |
+          echo "Installing Argo CD manifests with server-side apply..."
+          kubectl apply --server-side --force-conflicts -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+          echo "Deleting default restrictive network policies in argocd namespace..."
+          kubectl -n argocd delete networkpolicy --all 2>/dev/null || true
+
+          echo "Configuring argocd-repo-server environment flags..."
+          kubectl -n argocd set env deployment/argocd-repo-server GIT_TERMINAL_PROMPT=0 ARGOCD_EXEC_TIMEOUT=180s
+
+          echo "Waiting for Argo CD components rollout to complete..."
+          kubectl rollout status deployment/argocd-redis -n argocd --timeout=180s
+          kubectl rollout status deployment/argocd-server -n argocd --timeout=180s
+          kubectl rollout status deployment/argocd-repo-server -n argocd --timeout=180s
+          kubectl rollout status statefulset/argocd-application-controller -n argocd --timeout=180s
+
+          echo "Installing Argo CD CLI binary..."
+          sudo curl -sSL -o /usr/local/bin/argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+          sudo chmod +x /usr/local/bin/argocd
+
+          echo "Starting Argo CD Server port-forward on 127.0.0.1:8443..."
+          kubectl -n argocd port-forward svc/argocd-server 8443:443 > /tmp/argocd-pf.log 2>&1 &
+          PF_PID=$!
+
+          echo "Waiting for Argo CD port-forward on 127.0.0.1:8443..."
+          for i in {1..30}; do
+            if nc -z 127.0.0.1 8443 2>/dev/null || curl -sf -k https://127.0.0.1:8443 >/dev/null 2>&1; then
+              echo "Argo CD port-forward ready on 127.0.0.1:8443."
+              break
+            fi
+            sleep 1
+          done
+
+          echo "Waiting for argocd-initial-admin-secret..."
+          for i in {1..30}; do
+            if kubectl -n argocd get secret argocd-initial-admin-secret >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          ARGOCD_ADMIN_PASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
+
+          echo "Logging into Argo CD with strict TLS verification (NO --insecure flags)..."
+          argocd login 127.0.0.1:8443 \
+            --username admin \
+            --password "$ARGOCD_ADMIN_PASSWORD"
+
+          ARGOCD_TOKEN=$(python3 -c "import yaml; print(yaml.safe_load(open('$HOME/.config/argocd/config'))['users'][0]['auth-token'])")
+          echo "argocd_token=${ARGOCD_TOKEN}" >> "$GITHUB_OUTPUT"
+
+          echo "Registering private repository credentials with Argo CD using x-access-token..."
+          argocd repo add "https://github.com/myselflove/novapay-zero-downtime-cicd.git" \
+            --username "x-access-token" \
+            --password "${{ secrets.GITHUB_TOKEN }}" \
+            --server 127.0.0.1:8443 \
+            --auth-token "$ARGOCD_TOKEN" \
+            --upsert
+
+          argocd repo list --server 127.0.0.1:8443 --auth-token "$ARGOCD_TOKEN"
+
+          IMAGE_REPO="${{ steps.verify-sig.outputs.image_repo }}"
+          IMAGE_TAG="staging"
+
+          echo "Rendering novapay-staging Application manifest with verified candidate image tag: ${IMAGE_TAG}..."
+          IMAGE_REPO="${IMAGE_REPO}" IMAGE_TAG="${IMAGE_TAG}" python3 - << 'PYEOF'
+          import yaml, os
+          with open('pipeline/helm/argocd-applications.yaml') as f:
+              docs = list(yaml.safe_load_all(f))
+          staging_app = docs[0]
+          staging_app['spec']['source']['helm']['parameters'] = [
+              {'name': 'image.repository', 'value': os.environ['IMAGE_REPO']},
+              {'name': 'image.tag', 'value': os.environ['IMAGE_TAG']},
+              {'name': 'image.digest', 'value': ''},
+              {'name': 'image.pullPolicy', 'value': 'IfNotPresent'},
+              {'name': 'autoscaling.enabled', 'value': 'false'},
+              {'name': 'replicaCount', 'value': '2'}
+          ]
+          with open('/tmp/staging-app.yaml', 'w') as f:
+              yaml.safe_dump(staging_app, f)
+          PYEOF
+
+          echo "Applying configured novapay-staging Argo CD Application manifest..."
+          kubectl apply -f /tmp/staging-app.yaml
+
+          echo "Triggering live Argo CD application sync (Strict TLS)..."
+          argocd app sync novapay-staging \
+            --server 127.0.0.1:8443 \
+            --auth-token "$ARGOCD_TOKEN"
+
+          echo "Waiting for Argo CD application health and synchronization..."
+          argocd app wait novapay-staging \
+            --health \
+            --timeout 480 \
+            --server 127.0.0.1:8443 \
+            --auth-token "$ARGOCD_TOKEN"
+
+          kill $PF_PID 2>/dev/null || true
+          echo "Argo CD GitOps synchronization successfully completed."
+
+      - name: Diagnostic Dump of Staging Cluster State
+        if: always()
+        run: |
+          echo "=== Kubelet Events in novapay-staging ==="
+          kubectl -n novapay-staging get events --sort-by='.metadata.creationTimestamp' || true
+          echo "=== Workloads in novapay-staging ==="
+          kubectl -n novapay-staging get pods,deployments,services,replicasets -o wide || true
+          echo "=== Pod Descriptions ==="
+          kubectl -n novapay-staging describe pods -n novapay-staging || true
+          echo "=== Container Logs (all containers) ==="
+          kubectl -n novapay-staging logs -l app=novapay-staging --all-containers=true --tail=200 || true
+
+      - name: Verify Workload Health & Run Synthetic Smoke Tests
+        run: |
+          echo "Verifying Deployment rollout in novapay-staging namespace..."
+          kubectl rollout status deployment/novapay-staging-blue -n novapay-staging --timeout=120s
+
+          echo "Workload state in novapay-staging namespace:"
+          kubectl get pods,services,hpa,pdb,virtualservices -n novapay-staging -o wide
+
+          echo "Starting port-forward to novapay-staging service on 127.0.0.1:8080..."
+          kubectl port-forward svc/novapay-staging -n novapay-staging 8080:8080 > /tmp/app-pf.log 2>&1 &
+          APP_PID=$!
+
+          STARTED=0
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8080/actuator/health | grep -q "UP"; then
+              echo "Staging backend service UP and responding on port 8080."
+              STARTED=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$STARTED" -ne 1 ]; then
+            echo "::error::Staging backend service failed health check within 60 seconds."
+            kubectl logs -n novapay-staging -l app=novapay-staging --tail=100
+            kill $APP_PID 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "Verifying /api/v1/health/ping endpoint..."
+          PING_RESP=$(curl -sf http://127.0.0.1:8080/api/v1/health/ping)
+          echo "Ping response: ${PING_RESP}"
+          if ! echo "${PING_RESP}" | grep -q "PONG"; then
+            echo "::error::Health ping endpoint failed to return PONG status."
+            kill $APP_PID 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "Executing Stage 8 Post-Deployment Verification Suite..."
+          chmod +x pipeline/scripts/post-deploy-verify.sh
+          ./pipeline/scripts/post-deploy-verify.sh http://127.0.0.1:8080 pipeline/artifacts/reports/staging-gitops-verification-report.json
+
+          kill $APP_PID 2>/dev/null || true
+          echo "Synthetic smoke tests and live health checks PASSED."
+
+      - name: Collect Staging GitOps Evidence
+        if: always()
+        run: |
+          mkdir -p pipeline/artifacts/reports/staging-evidence
+          kubectl get all,hpa,pdb,virtualservices,destinationrules -n novapay-staging -o wide > pipeline/artifacts/reports/staging-evidence/k8s-workloads.txt 2>&1 || true
+          kubectl -n novapay-staging get events --sort-by='.metadata.creationTimestamp' > pipeline/artifacts/reports/staging-evidence/k8s-events.txt 2>&1 || true
+          kubectl -n novapay-staging describe pods > pipeline/artifacts/reports/staging-evidence/k8s-describe-pods.txt 2>&1 || true
+          kubectl logs -n novapay-staging -l app=novapay-staging --tail=200 > pipeline/artifacts/reports/staging-evidence/backend-pod-logs.txt 2>&1 || true
+          kubectl -n argocd get applications -o yaml > pipeline/artifacts/reports/staging-evidence/argocd-applications.yaml 2>&1 || true
+          kubectl -n argocd logs deployment/argocd-repo-server --tail=200 > pipeline/artifacts/reports/staging-evidence/argocd-repo-server.log 2>&1 || true
+          kubectl -n argocd logs deployment/argocd-server --tail=200 > pipeline/artifacts/reports/staging-evidence/argocd-server.log 2>&1 || true
+          kubectl -n argocd logs statefulset/argocd-application-controller --tail=200 > pipeline/artifacts/reports/staging-evidence/argocd-controller.log 2>&1 || true
+          cat /tmp/argocd-pf.log > pipeline/artifacts/reports/staging-evidence/argocd-pf.log 2>&1 || true
+          cat /tmp/app-pf.log > pipeline/artifacts/reports/staging-evidence/app-pf.log 2>&1 || true
+          if [ -f "pipeline/artifacts/reports/staging-gitops-verification-report.json" ]; then
+            cp pipeline/artifacts/reports/staging-gitops-verification-report.json pipeline/artifacts/reports/staging-evidence/
+          fi
+
+      - name: Upload Staging GitOps Verification Evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-staging-gitops-evidence
+          path: pipeline/artifacts/reports/staging-evidence/
+          retention-days: 14
+
+      - name: Teardown Disposable Kind Cluster
+        if: always()
+        run: |
+          echo "Destroying temporary disposable staging Kind cluster..."
+          kind delete cluster --name novapay-staging 2>/dev/null || true
+          echo "Disposable staging environment cleanly destroyed."

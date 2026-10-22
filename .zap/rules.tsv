@@ -1,0 +1,5 @@
+# ZAP baseline scan rules configuration for NovaPay Digital Bank API
+# Format: <rule-id>\t<IGNORE|WARN|FAIL>\t<comment>
+10021	IGNORE	(X-Content-Type-Options Header Missing)
+10049	IGNORE	(Storable and Cacheable Content)
+90004	IGNORE	(Cross-Origin-Resource-Policy Header Missing or Invalid)

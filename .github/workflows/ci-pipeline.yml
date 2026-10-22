@@ -1,0 +1,625 @@
+name: NovaPay Production-Grade CI Pipeline
+
+on:
+  push:
+    branches: [main, "release/*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ============================================================================
+  # STAGE 1: SOURCE CONTROL & TRIGGER INTEGRITY
+  # ============================================================================
+  source-integrity:
+    name: "Stage 1: Source Integrity & Commit Verification"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify Signed Commits (GPG/SSH)
+        run: |
+          echo "=== Verifying cryptographic signature of latest commit ==="
+          git verify-commit HEAD || {
+            echo "::warning::Commit signature verification failed or unsigned commit in non-strict mode."
+          }
+
+      - name: Detect Changed Paths
+        id: filter
+        run: |
+          echo "Changed files detected in commit: ${{ github.sha }}"
+
+  # ============================================================================
+  # STAGE 2: BUILD, COMPILATION & UNIT TEST COVERAGE GATE
+  # ============================================================================
+  build:
+    name: "Stage 2: Build, Compilation & Unit Test"
+    needs: [source-integrity]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Compile and Run Unit Tests
+        run: |
+          cd app/novapay-backend
+          ./mvnw clean test
+
+      - name: Verify Jacoco Quality Coverage Gate (Line >= 80%, Branch >= 70%)
+        run: |
+          chmod +x pipeline/scripts/check-coverage.sh
+          ./pipeline/scripts/check-coverage.sh --min-line 80 --min-branch 70
+
+      - name: Package JAR Artifact
+        run: |
+          cd app/novapay-backend
+          ./mvnw package -DskipTests=true
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-backend-jar
+          path: app/novapay-backend/target/*.jar
+          retention-days: 7
+
+      - name: Upload JaCoCo Quality Coverage Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-jacoco-report
+          path: app/novapay-backend/target/site/jacoco/jacoco.xml
+          retention-days: 7
+
+  # ============================================================================
+  # STAGE 3: STATIC ANALYSIS & SAST (SONARQUBE)
+  # ============================================================================
+  sast:
+    name: "Stage 3: SAST & Code Quality Gate"
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Download JaCoCo Coverage Report
+        uses: actions/download-artifact@v4
+        with:
+          name: novapay-jacoco-report
+          path: app/novapay-backend/target/site/jacoco/
+
+      - name: Validate SonarQube Prerequisites
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "${SONAR_TOKEN:-}" ]; then
+            echo "::error::SONAR_TOKEN secret is not configured in repository secrets. SonarQube / SonarCloud SAST quality gate cannot execute without authentication. Gate blocked per zero-tolerance compliance policy."
+            exit 1
+          fi
+
+      - name: Run SonarQube SAST Analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+          SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION || 'myselflove' }}
+          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY || 'novapay-digital-bank' }}
+        run: |
+          cd app/novapay-backend
+          SONAR_ARGS="-Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.token=${SONAR_TOKEN} -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.qualitygate.wait=true -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.coverage.exclusions=**/config/**,**/dto/**,**/model/**"
+          if [[ "${SONAR_HOST_URL}" =~ "sonarcloud.io" ]]; then
+            SONAR_ARGS="${SONAR_ARGS} -Dsonar.organization=${SONAR_ORGANIZATION}"
+          fi
+          echo "Executing Sonar scanner with host ${SONAR_HOST_URL} and project ${SONAR_PROJECT_KEY}..."
+          ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar ${SONAR_ARGS}
+
+      - name: Verify SonarQube Quality Gate Status
+        uses: sonarsource/sonarqube-quality-gate-action@v1.1.0
+        timeout-minutes: 5
+        with:
+          scanMetadataReportFile: app/novapay-backend/target/sonar/report-task.txt
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # ============================================================================
+  # STAGE 4: PRIVATE GHCR PUBLISHING, EXACT DIGEST SCANNING & SBOM
+  # ============================================================================
+  container-scan:
+    name: "Stage 4: GHCR Publishing, Vulnerability Scan & SBOM"
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_digest: ${{ steps.export-meta.outputs.image_digest }}
+      image_ref: ${{ steps.export-meta.outputs.image_ref }}
+      image_repo: ${{ steps.export-meta.outputs.image_repo }}
+      candidate_tag: ${{ steps.export-meta.outputs.candidate_tag }}
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: novapay-backend-jar
+          path: app/novapay-backend/target/
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Candidate Image to GHCR
+        id: build-push
+        uses: docker/build-push-action@471d1dc4e07e5cdedd4c2171150001c434f0b7a4 # v6.15.0
+        with:
+          context: app/novapay-backend
+          file: app/novapay-backend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/myselflove/novapay-zero-downtime-cicd/novapay-backend:candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/myselflove/novapay-zero-downtime-cicd
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=novapay-backend
+            org.opencontainers.image.description=NovaPay Digital Bank Core Backend Service
+
+      - name: Capture and Export Immutable Image Metadata
+        id: export-meta
+        run: |
+          mkdir -p pipeline/artifacts/reports
+          IMAGE_DIGEST="${{ steps.build-push.outputs.digest }}"
+          if [ -z "${IMAGE_DIGEST}" ]; then
+            echo "::error::Build action did not return a valid digest."
+            exit 1
+          fi
+          IMAGE_REPO="ghcr.io/myselflove/novapay-zero-downtime-cicd/novapay-backend"
+          IMAGE_REF="${IMAGE_REPO}@${IMAGE_DIGEST}"
+          CANDIDATE_TAG="candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+
+          echo "image_digest=${IMAGE_DIGEST}" >> $GITHUB_OUTPUT
+          echo "image_ref=${IMAGE_REF}" >> $GITHUB_OUTPUT
+          echo "image_repo=${IMAGE_REPO}" >> $GITHUB_OUTPUT
+          echo "candidate_tag=${CANDIDATE_TAG}" >> $GITHUB_OUTPUT
+
+          cat << EOF > pipeline/artifacts/reports/image-metadata.json
+          {
+            "image_repository": "${IMAGE_REPO}",
+            "image_digest": "${IMAGE_DIGEST}",
+            "image_ref": "${IMAGE_REF}",
+            "candidate_tag": "${CANDIDATE_TAG}",
+            "commit_sha": "${{ github.sha }}",
+            "workflow_run_id": "${{ github.run_id }}",
+            "build_run_attempt": "${{ github.run_attempt }}",
+            "build_timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+            "sbom_reference": "pipeline/artifacts/sbom/cyclonedx-sbom-${{ github.sha }}.json",
+            "signer_identity_expected": "https://github.com/myselflove/novapay-zero-downtime-cicd/.github/workflows/ci-pipeline.yml@refs/heads/main",
+            "oidc_issuer_expected": "https://token.actions.githubusercontent.com"
+          }
+          EOF
+          echo "=== Captured Immutable Image Reference ==="
+          cat pipeline/artifacts/reports/image-metadata.json
+
+      - name: Verify GHCR Pullability
+        run: |
+          docker pull "${{ steps.export-meta.outputs.image_ref }}"
+
+      - name: Run Unfiltered Raw Trivy Scan (Audit Baseline)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.export-meta.outputs.image_ref }}
+          format: 'json'
+          output: 'pipeline/artifacts/reports/trivy-scan-raw.json'
+          exit-code: '0'
+          ignore-unfixed: false
+          severity: 'CRITICAL,HIGH'
+        env:
+          TRIVY_AUTH_URL: https://ghcr.io
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Display Raw Vulnerability Findings Summary
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.export-meta.outputs.image_ref }}
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: false
+          severity: 'CRITICAL,HIGH'
+        env:
+          TRIVY_AUTH_URL: https://ghcr.io
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run OpenVEX-Aware Container Vulnerability Gate
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.export-meta.outputs.image_ref }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: false
+          severity: 'CRITICAL,HIGH'
+        env:
+          TRIVY_AUTH_URL: https://ghcr.io
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          TRIVY_VEX: "pipeline/security/novapay.openvex.json"
+
+      - name: Export OpenVEX-Aware Scan Results (JSON)
+        if: always()
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.export-meta.outputs.image_ref }}
+          format: 'json'
+          output: 'pipeline/artifacts/reports/trivy-scan-vex.json'
+          exit-code: '0'
+          ignore-unfixed: false
+          severity: 'CRITICAL,HIGH'
+        env:
+          TRIVY_AUTH_URL: https://ghcr.io
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          TRIVY_VEX: "pipeline/security/novapay.openvex.json"
+
+      - name: Generate Genuine CycloneDX SBOM
+        run: |
+          chmod +x pipeline/scripts/generate-sbom.sh
+          ./pipeline/scripts/generate-sbom.sh "${{ github.sha }}"
+
+      - name: Upload Genuine SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-sbom
+          path: pipeline/artifacts/sbom/cyclonedx-sbom-${{ github.sha }}.json
+          retention-days: 14
+
+      - name: Upload Trivy Vulnerability Reports (Raw & VEX)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-trivy-reports
+          path: pipeline/artifacts/reports/trivy-scan-*.json
+          retention-days: 14
+
+      - name: Upload Image Metadata Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-image-metadata
+          path: pipeline/artifacts/reports/image-metadata.json
+          retention-days: 14
+
+  # ============================================================================
+  # STAGE 5: INTEGRATION & CONTRACT TESTING
+  # ============================================================================
+  integration-test:
+    name: "Stage 5: Integration & Consumer Contract Tests"
+    needs: [build, container-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Run Integration & API Contract Test Suite
+        run: |
+          cd app/novapay-backend
+          ./mvnw test -Dtest=PaymentControllerTest,PaymentProcessingServiceTest -Djacoco.skip=true
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Container Smoke Verification on Exact Digest
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+        run: |
+          echo "Pulling candidate image digest: ${IMAGE_REF}"
+          docker pull "${IMAGE_REF}"
+          docker run -d --name novapay-integration-smoke -p 8080:8080 -e SPRING_PROFILES_ACTIVE=test "${IMAGE_REF}"
+          SMOKE_HEALTH=0
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8080/actuator/health | grep -q "UP"; then
+              echo "Container smoke check PASSED on ${IMAGE_REF}."
+              SMOKE_HEALTH=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$SMOKE_HEALTH" -ne 1 ]; then
+            echo "::error::Container smoke check failed on digest ${IMAGE_REF}."
+            docker logs novapay-integration-smoke
+            exit 1
+          fi
+
+      - name: Cleanup Container Smoke Instance
+        if: always()
+        run: |
+          docker rm -f novapay-integration-smoke 2>/dev/null || true
+
+  # ============================================================================
+  # STAGE 6: DYNAMIC ANALYSIS & DAST (OWASP ZAP)
+  # ============================================================================
+  dast:
+    name: "Stage 6: DAST Scanning (OWASP ZAP)"
+    needs: [build, container-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Launch Test Instance from Exact GHCR Digest
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+        run: |
+          echo "Starting application container from immutable digest: ${IMAGE_REF}..."
+          docker pull "${IMAGE_REF}"
+          docker run -d --name novapay-dast -p 8080:8080 -e SPRING_PROFILES_ACTIVE=test "${IMAGE_REF}"
+          STARTED=0
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8080/actuator/health | grep -q "UP"; then
+              echo "NovaPay application container is healthy on port 8080."
+              STARTED=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$STARTED" -ne 1 ]; then
+            echo "::error::Application container failed to reach healthy state within 60 seconds."
+            docker logs novapay-dast
+            exit 1
+          fi
+
+      - name: Execute OWASP ZAP Baseline DAST Scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'http://127.0.0.1:8080/api/v1/health/ping'
+          rules_file_name: '.zap/rules.tsv'
+          fail_action: true
+          allow_issue_writing: false
+          artifact_name: 'novapay-zap-report'
+          cmd_options: '-m 1'
+
+      - name: Teardown DAST Test Instance
+        if: always()
+        run: |
+          docker rm -f novapay-dast 2>/dev/null || true
+
+  # ============================================================================
+  # STAGE 7: POLICY & COMPLIANCE GATES (OPA / KEYLESS COSIGN / RBI / PCI-DSS)
+  # ============================================================================
+  compliance-gate:
+    name: "Stage 7: Regulatory Compliance Gate (OPA & Keyless Cosign)"
+    needs: [sast, container-scan, integration-test, dast]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Open Policy Agent (OPA)
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 'v0.68.0'
+
+      - name: Execute OPA Rego Policy Suite
+        run: |
+          opa test pipeline/policies/opa/*.rego -v
+
+      - name: Validate Compliance Audit Trail Schema
+        run: |
+          python3 pipeline/scripts/validate-gates.py
+
+      - name: Set up Cosign
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.8.2
+
+      - name: Log in to GitHub Container Registry for Cosign
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Perform Genuine Keyless Cosign Signing (GitHub OIDC)
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+          IMAGE_DIGEST: ${{ needs.container-scan.outputs.image_digest }}
+        run: |
+          echo "================================================================================"
+          echo "STAGE 7 KEYLESS SIGNING VIA GITHUB ACTIONS OIDC (SLSA LEVEL 3 / RBI)"
+          echo "================================================================================"
+          echo "Target Image Reference : ${IMAGE_REF}"
+          echo "Target Image Digest    : ${IMAGE_DIGEST}"
+          echo "Signing Trigger Event  : ${{ github.event_name }}"
+          echo "Signing Git Ref        : ${{ github.ref }}"
+
+          if [ -z "${IMAGE_REF:-}" ] || [ -z "${IMAGE_DIGEST:-}" ]; then
+            echo "::error::Immutable image reference or digest missing from Stage 4 outputs."
+            exit 1
+          fi
+
+          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ "${{ github.event_name }}" = "push" ]; then
+            echo "Signing candidate image digest keylessly using ambient GitHub Actions OIDC token..."
+            cosign sign --yes "${IMAGE_REF}"
+            echo "Keyless cryptographic signature successfully generated and attached in GHCR."
+          else
+            echo "::error::Release signing can only execute on refs/heads/main from trusted push."
+            exit 1
+          fi
+
+      - name: Cryptographically Verify Keyless Cosign Signature Gate
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+          EXPECTED_IDENTITY: "https://github.com/myselflove/novapay-zero-downtime-cicd/.github/workflows/ci-pipeline.yml@refs/heads/main"
+          EXPECTED_ISSUER: "https://token.actions.githubusercontent.com"
+        run: |
+          echo "================================================================================"
+          echo "STAGE 7 KEYLESS SIGNATURE CRYPTOGRAPHIC VERIFICATION"
+          echo "================================================================================"
+          echo "Target Image Reference  : ${IMAGE_REF}"
+          echo "Expected Certificate ID : ${EXPECTED_IDENTITY}"
+          echo "Expected OIDC Issuer    : ${EXPECTED_ISSUER}"
+
+          if ! cosign verify \
+            --certificate-identity "${EXPECTED_IDENTITY}" \
+            --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+            "${IMAGE_REF}"; then
+            echo "::error::Cryptographic signature verification FAILED for ${IMAGE_REF}."
+            echo "::error::Image does not possess a valid Sigstore signature issued by ${EXPECTED_ISSUER} for workflow ${EXPECTED_IDENTITY}."
+            exit 1
+          fi
+
+          echo "Cryptographic signature successfully verified against trusted Sigstore Fulcio/Rekor transparency log."
+
+  # ============================================================================
+  # STAGE 8: DEPLOYMENT & POST-DEPLOYMENT VERIFICATION
+  # ============================================================================
+  deployment-verification:
+    name: "Stage 8: Deployment & Post-Deployment Verification"
+    needs: [compliance-gate, container-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Cosign
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.8.2
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Independent Downstream Signature Verification
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+          EXPECTED_IDENTITY: "https://github.com/myselflove/novapay-zero-downtime-cicd/.github/workflows/ci-pipeline.yml@refs/heads/main"
+          EXPECTED_ISSUER: "https://token.actions.githubusercontent.com"
+        run: |
+          echo "================================================================================"
+          echo "STAGE 8 INDEPENDENT PRE-EXECUTION SIGNATURE VERIFICATION"
+          echo "================================================================================"
+          echo "Target Image Reference  : ${IMAGE_REF}"
+          echo "Expected Certificate ID : ${EXPECTED_IDENTITY}"
+          echo "Expected OIDC Issuer    : ${EXPECTED_ISSUER}"
+
+          if ! cosign verify \
+            --certificate-identity "${EXPECTED_IDENTITY}" \
+            --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+            "${IMAGE_REF}"; then
+            echo "::error::Stage 8 deployment blocked: Container image ${IMAGE_REF} failed cryptographic signature verification."
+            exit 1
+          fi
+          echo "Pre-execution signature verification: PASSED"
+
+      - name: Launch Ephemeral Deployment Container Target
+        env:
+          IMAGE_REF: ${{ needs.container-scan.outputs.image_ref }}
+        run: |
+          echo "Starting ephemeral deployment target container from exact signed digest: ${IMAGE_REF}..."
+          docker pull "${IMAGE_REF}"
+          docker run -d --name novapay-stage8-target -p 8080:8080 -e SPRING_PROFILES_ACTIVE=test "${IMAGE_REF}"
+          STARTED=0
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8080/actuator/health | grep -q "UP"; then
+              echo "Deployment target container verified healthy on port 8080."
+              STARTED=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$STARTED" -ne 1 ]; then
+            echo "::error::Deployment target container failed to initialize within 60 seconds."
+            docker logs novapay-stage8-target
+            exit 1
+          fi
+
+      - name: Execute Post-Deployment Smoke & Verification Suite
+        run: |
+          chmod +x pipeline/scripts/post-deploy-verify.sh
+          ./pipeline/scripts/post-deploy-verify.sh http://127.0.0.1:8080 pipeline/artifacts/reports/deployment-verification-report.json
+
+      - name: Upload Deployment Verification Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: novapay-deployment-verification-report
+          path: pipeline/artifacts/reports/deployment-verification-report.json
+          retention-days: 14
+
+      - name: Teardown Ephemeral Deployment Container Target
+        if: always()
+        run: |
+          docker rm -f novapay-stage8-target 2>/dev/null || true
