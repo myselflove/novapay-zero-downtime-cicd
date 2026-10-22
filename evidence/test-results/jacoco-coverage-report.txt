@@ -1,0 +1,11 @@
+================================================================================
+NovaPay Evidence: JaCoCo Code Coverage Verification
+Executed Command: ./pipeline/scripts/check-coverage.sh --min-line 80 --min-branch 70
+Timestamp (UTC): 2026-10-16T10:10:18Z
+JaCoCo Version: 0.8.12
+================================================================================
+
+Verifying test coverage against gates (Line >= 80%, Branch >= 70%)...
+Actual Line Coverage  : 95.27% (Threshold: 80.0%)
+Actual Branch Coverage: 80.00% (Threshold: 70.0%)
+COVERAGE GATE PASSED: All coverage thresholds satisfied.

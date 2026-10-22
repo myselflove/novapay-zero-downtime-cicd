@@ -1,0 +1,42 @@
+PostgreSQL 16 Expand-Contract Migration Test Results
+======================================================
+Database Engine: PostgreSQL 16 (postgres:16-alpine container)
+Timestamp: 2026-10-16T12:01:35Z
+Test Harness: Ephemeral Docker Container (novapay-pg16-test)
+
+Phase 1: V1.0 Baseline Schema Creation
+- Tables created: schema_audit_log, customer_profiles, accounts, payment_transactions
+- Sample records inserted: 2 customer profiles with plaintext email
+- Audit log entry: V1.0 BASELINE recorded
+- Result: PASS
+
+Phase 2: V2.0 Expand Migration
+- Column added: encrypted_email BYTEA
+- Index created: idx_customer_encrypted_email (CONCURRENTLY)
+- Dual-read/write compatibility: Active
+- Audit log entry: V2.0 EXPAND recorded
+- Result: PASS
+
+Phase 3: V2.1 Migrate / Batch Backfill Migration
+- Procedure: backfill_customer_encrypted_emails(batch_size=1000, sleep_seconds=0.0)
+- Locking pattern: FOR UPDATE SKIP LOCKED with per-batch COMMIT
+- Encryption: pgp_sym_encrypt with KMS envelope key fallback
+- Records migrated: 2 customer records successfully encrypted
+- Verification DO block: Asserted 0 unmigrated records
+- Audit log entry: V2.1 MIGRATE recorded
+- Result: PASS
+
+Phase 4: V2.2 Contract Migration
+- Pre-execution check: Verified 0 rows with NULL encrypted_email
+- Index dropped: idx_customer_profiles_email (CONCURRENTLY)
+- Column dropped: email (plaintext column safely eliminated)
+- Audit log entry: V2.2 CONTRACT recorded
+- Result: PASS
+
+Final Verification:
+- customer_profiles table schema: id, customer_id, full_name, phone_masked, kyc_status, created_at, encrypted_email
+- Encrypted values confirmed (valid PGP encrypted hex byte sequences)
+- Complete audit trail preserved in schema_audit_log (4 rows: BASELINE, EXPAND, MIGRATE, CONTRACT)
+- Container teardown: Cleaned up automatically
+======================================================
+Migration Suite Status: 100% PASSED (4/4 migrations verified on PostgreSQL 16)

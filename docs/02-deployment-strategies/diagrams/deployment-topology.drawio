@@ -1,0 +1,22 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deploy-topo" name="NovaPay Deployment Topology">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="10" value="Istio VirtualService (90% / 10%)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a855f7;strokeColor=#c084fc;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="300" y="250" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="Blue Pods (Production Stable)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3b82f6;strokeColor=#60a5fa;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="540" y="180" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="Green Pods (Canary Release)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#22c55e;strokeColor=#4ade80;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="540" y="320" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="Shared PostgreSQL 16 &amp; Redis 7" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f59e0b;strokeColor=#fbbf24;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="780" y="250" width="180" height="80" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,149 @@
+================================================================================
+NovaPay Evidence: Automation Scripts & GitHub Workflows Syntax Validation
+Executed Commands: bash -n pipeline/scripts/*.sh && yamllint / python3 yaml validator
+Timestamp (UTC): 2026-10-16T10:11:12Z
+Shell: GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+Python: Python 3.13.2
+================================================================================
+
+>>> Checking Shell Scripts (bash -n)
+  PASS: pipeline/scripts/check-coverage.sh
+  PASS: pipeline/scripts/generate-sbom.sh
+  PASS: pipeline/scripts/synthetic-canary-test.sh
+  PASS: pipeline/scripts/verify-rollback.sh
+
+>>> Checking GitHub Actions Workflows (PyYAML Syntax & Structure)
+  PASS: .github/workflows/cd-production.yml (Jobs: ['pre-flight-check', 'dual-approval-gate', 'canary-phase-1', 'canary-phase-2-to-4', 'post-deploy-audit'])
+  PASS: .github/workflows/cd-staging.yml (Jobs: ['deploy-staging'])
+  PASS: .github/workflows/ci-pipeline.yml (Jobs: ['source-integrity', 'build', 'sast', 'container-scan', 'integration-test', 'dast', 'compliance-gate', 'deployment-readiness'])
+  PASS: .github/workflows/reusable-container-scan.yml (Jobs: ['container-scan'])
+  PASS: .github/workflows/reusable-sast.yml (Jobs: ['sast'])
+
+>>> Checking Canary Statistical Engine Execution
+NovaPay Canary Statistical Analysis (Synthetic Statistical Demonstration)
+Evaluates Phase 1 (10% traffic) sample metrics using Welch's t-test and error proportions.
+Baseline Mean Latency : 42.00 ms (Variance: 5.64)
+Canary Mean Latency   : 42.92 ms (Variance: 3.17)
+Welch's t-statistic   : 1.0698 (Degrees of Freedom: 20.4)
+Baseline Error Rate   : 0.0120%
+Canary Error Rate     : 0.0100%
+----------------------------------------------------------
+STATISTICAL GATE: PASSED (95% CI confirms no performance regression)
+Recommendation: PROMOTE to Canary Phase 2 (25% Traffic)
+
+>>> Checking Compliance Gate Audit Trail Generator
+{
+  "audit_event_id": "01c86522-6ae2-490a-b479-f393880bbc76",
+  "timestamp": "2026-10-16T10:11:12.519504+00:00",
+  "entity": "NovaPay Digital Bank",
+  "pipeline": "production-ci-cd-v1",
+  "regulatory_frameworks": [
+    "RBI Master Direction on IT Risk (2023)",
+    "PCI-DSS v4.0",
+    "NPCI UPI Procedural Guidelines"
+  ],
+  "overall_status": "APPROVED",
+  "total_gates_evaluated": 6,
+  "gates_passed": 6,
+  "gates_failed": 0,
+  "gate_evaluations": [
+    {
+      "gate_id": "GATE-01-SAST",
+      "name": "Static Application Security Testing",
+      "tool": "SonarQube 10.4",
+      "policy": "PCI-DSS Req 6.2, RBI Section 5.1",
+      "threshold": {
+        "critical": 0,
+        "high": 2,
+        "min_coverage_pct": 80.0
+      },
+      "actual": {
+        "critical": 0,
+        "high": 0,
+        "min_coverage_pct": 84.5
+      },
+      "status": "PASSED"
+    },
+    {
+      "gate_id": "GATE-02-CONTAINER",
+      "name": "Container Vulnerability & Base Image Scan",
+      "tool": "Trivy 0.50",
+      "policy": "PCI-DSS Req 6.3, RBI Section 5.1",
+      "threshold": {
+        "critical_cve": 0,
+        "high_cvss_gt_8": 0
+      },
+      "actual": {
+        "critical_cve": 0,
+        "high_cvss_gt_8": 0
+      },
+      "status": "PASSED"
+    },
+    {
+      "gate_id": "GATE-03-SUPPLY-CHAIN",
+      "name": "SBOM & Open Source License Compliance",
+      "tool": "Syft 1.2 & FOSSA",
+      "policy": "RBI Section 7.2 (Third-Party Risk)",
+      "threshold": {
+        "banned_licenses": [
+          "GPL-3.0",
+          "AGPL-3.0",
+          "SSPL"
+        ],
+        "sbom_generated": true
+      },
+      "actual": {
+        "banned_licenses_found": 0,
+        "sbom_generated": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "gate_id": "GATE-04-DAST",
+      "name": "Dynamic Application Security Testing",
+      "tool": "OWASP ZAP 2.14",
+      "policy": "PCI-DSS Req 6.4 (Web App Protection)",
+      "threshold": {
+        "owasp_top_10_critical": 0,
+        "owasp_top_10_high": 0
+      },
+      "actual": {
+        "owasp_top_10_critical": 0,
+        "owasp_top_10_high": 0
+      },
+      "status": "PASSED"
+    },
+    {
+      "gate_id": "GATE-05-OPA-POLICY",
+      "name": "Kubernetes Policy-as-Code Gatekeeper",
+      "tool": "Open Policy Agent / Conftest",
+      "policy": "PCI-DSS Req 6.4, RBI Section 4.3",
+      "threshold": {
+        "privileged_containers": 0,
+        "missing_resource_limits": 0,
+        "root_users": 0
+      },
+      "actual": {
+        "privileged_containers": 0,
+        "missing_resource_limits": 0,
+        "root_users": 0
+      },
+      "status": "PASSED"
+    },
+    {
+      "gate_id": "GATE-06-IMAGE-SIGNING",
+      "name": "Cryptographic Image Provenance & Signing",
+      "tool": "Sigstore Cosign 2.2",
+      "policy": "SLSA Level 3, RBI Section 6.1",
+      "threshold": {
+        "signature_valid": true,
+        "attestation_verified": true
+      },
+      "actual": {
+        "signature_valid": true,
+        "attestation_verified": true
+      },
+      "status": "PASSED"
+    }
+  ]
+}

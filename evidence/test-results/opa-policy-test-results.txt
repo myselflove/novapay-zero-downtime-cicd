@@ -1,0 +1,17 @@
+================================================================================
+NovaPay Evidence: Open Policy Agent (OPA) Policy Suite Tests
+Executed Command: ~/.tools/opa test pipeline/policies/opa/*.rego -v
+Timestamp (UTC): 2026-10-16T10:10:25Z
+OPA Version: Version: 1.21.2
+================================================================================
+
+pipeline/policies/opa/policies_test.rego:7:
+data.kubernetes.admission_test.test_deny_privileged_pod: PASS (7.59575ms)
+pipeline/policies/opa/policies_test.rego:59:
+data.kubernetes.admission_test.test_deny_missing_memory_limit: PASS (7.765542ms)
+pipeline/policies/opa/policies_test.rego:90:
+data.kubernetes.admission_test.test_deny_foreign_region: PASS (7.941291ms)
+pipeline/policies/opa/policies_test.rego:27:
+data.kubernetes.admission_test.test_allow_unprivileged_pod: PASS (8.331041ms)
+--------------------------------------------------------------------------------
+PASS: 4/4

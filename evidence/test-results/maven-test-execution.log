@@ -1,0 +1,229 @@
+================================================================================
+NovaPay Evidence: Maven Unit & Integration Test Execution
+Executed Command: ./mvnw clean test
+Timestamp (UTC): 2026-10-16T10:09:44Z
+Host OS: Darwin 27.0.0 arm64
+Java Version: java version "23.0.2" 2025-01-21
+Maven Version: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) Maven home: /Users/lovekumar/.m2/wrapper/dists/apache-maven-3.9.9/3477a4f1
+================================================================================
+
+[INFO] Scanning for projects...
+[INFO]
+[INFO] --------------------< com.novapay:novapay-backend >---------------------
+[INFO] Building novapay-backend 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ novapay-backend ---
+[INFO] Deleting /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/target
+[INFO]
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ novapay-backend ---
+[INFO] argLine set to "-javaagent:/Users/lovekumar/.m2/repository/org/jacoco/org.jacoco.agent/0.8.12/org.jacoco.agent-0.8.12-runtime.jar=destfile=/Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/target/jacoco.exec"
+[INFO]
+[INFO] --- cyclonedx:2.9.0:makeAggregateBom (default) @ novapay-backend ---
+[INFO] CycloneDX: Resolving Dependencies
+[INFO] CycloneDX: Creating BOM version 1.5 with 85 component(s)
+[INFO] CycloneDX: Writing and validating BOM (JSON): /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/target/classes/META-INF/sbom/application.cdx.json
+[INFO]            attaching as novapay-backend-1.0.0-SNAPSHOT-cyclonedx.json
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ novapay-backend ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ novapay-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ novapay-backend ---
+[INFO] skip non existing resourceDirectory /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/src/test/resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ novapay-backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ novapay-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.novapay.banking.PaymentControllerTest
+15:39:52.773 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.novapay.banking.PaymentControllerTest]: PaymentControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:39:52.907 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.novapay.banking.NovaPayApplication for test class com.novapay.banking.PaymentControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-10-16T15:39:53.416+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.novapay.banking.PaymentControllerTest  : Starting PaymentControllerTest using Java 23.0.2 with PID 48329 (started by lovekumar in /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend)
+2026-10-16T15:39:53.417+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.novapay.banking.PaymentControllerTest  : The following 1 profile is active: "test"
+2026-10-16T15:39:54.866+05:30  INFO 48329 --- [novapay-backend-test] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-16T15:39:55.008+05:30  INFO 48329 --- [novapay-backend-test] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 116 ms. Found 3 JPA repository interfaces.
+2026-10-16T15:39:55.799+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-16T15:39:56.059+05:30  INFO 48329 --- [novapay-backend-test] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-10-16T15:39:56.234+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-16T15:39:56.710+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-16T15:39:56.764+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-16T15:39:57.121+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:novapay_test_db user=SA
+2026-10-16T15:39:57.123+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-16T15:39:57.153+05:30  WARN 48329 --- [novapay-backend-test] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-10-16T15:39:58.227+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: drop table if exists accounts cascade
+Hibernate: drop table if exists customer_profiles cascade
+Hibernate: drop table if exists payment_transactions cascade
+Hibernate: create table accounts (balance numeric(38,2) not null, currency varchar(3) not null, created_at timestamp(6) with time zone not null, id bigint generated by default as identity, version bigint, account_number varchar(20) not null unique, status varchar(20) not null, customer_id varchar(255) not null, primary key (id))
+Hibernate: create table customer_profiles (created_at timestamp(6) with time zone not null, id bigint generated by default as identity, phone_masked varchar(20) not null, customer_id varchar(50) not null unique, email varchar(100), full_name varchar(100) not null, encrypted_email varbinary(255), primary key (id))
+Hibernate: create table payment_transactions (amount numeric(38,2) not null, currency varchar(3) not null, created_at timestamp(6) with time zone not null, id bigint generated by default as identity, destination_account varchar(20) not null, payment_type varchar(20) not null, source_account varchar(20) not null, status varchar(20) not null, idempotency_key varchar(64) not null unique, transaction_reference varchar(64) not null unique, error_message varchar(255), primary key (id))
+2026-10-16T15:39:58.278+05:30  INFO 48329 --- [novapay-backend-test] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-16T15:40:00.044+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-16T15:40:00.045+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-16T15:40:00.056+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-10-16T15:40:00.077+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 31 ms
+2026-10-16T15:40:00.143+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.novapay.banking.PaymentControllerTest  : Started PaymentControllerTest in 7.087 seconds (process running for 8.437)
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/lovekumar/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+2026-10-16T15:40:01.084+05:30  WARN 48329 --- [novapay-backend-test] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [0] in public org.springframework.http.ResponseEntity<com.novapay.banking.dto.PaymentResponse> com.novapay.banking.controller.PaymentController.initiatePayment(com.novapay.banking.dto.PaymentRequest): [Field error in object 'paymentRequest' on field 'amount': rejected value [-50.00]; codes [Positive.paymentRequest.amount,Positive.amount,Positive.java.math.BigDecimal,Positive]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [paymentRequest.amount,amount]; arguments []; default message [amount]]; default message [Amount must be strictly positive]] ]
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: insert into payment_transactions (amount,created_at,currency,destination_account,error_message,idempotency_key,payment_type,source_account,status,transaction_reference,id) values (?,?,?,?,?,?,?,?,?,?,default)
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.770 s -- in com.novapay.banking.PaymentControllerTest
+[INFO] Running com.novapay.banking.PaymentProcessingServiceTest
+2026-10-16T15:40:01.318+05:30  INFO 48329 --- [novapay-backend-test] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.novapay.banking.PaymentProcessingServiceTest]: PaymentProcessingServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-16T15:40:01.319+05:30  INFO 48329 --- [novapay-backend-test] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.novapay.banking.NovaPayApplication for test class com.novapay.banking.PaymentProcessingServiceTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-10-16T15:40:01.353+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.n.b.PaymentProcessingServiceTest       : Starting PaymentProcessingServiceTest using Java 23.0.2 with PID 48329 (started by lovekumar in /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend)
+2026-10-16T15:40:01.353+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.n.b.PaymentProcessingServiceTest       : The following 1 profile is active: "test"
+2026-10-16T15:40:01.615+05:30  INFO 48329 --- [novapay-backend-test] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-16T15:40:01.630+05:30  INFO 48329 --- [novapay-backend-test] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 14 ms. Found 3 JPA repository interfaces.
+2026-10-16T15:40:01.782+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-16T15:40:01.784+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-16T15:40:01.792+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-16T15:40:01.793+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-10-16T15:40:01.794+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn5: url=jdbc:h2:mem:novapay_test_db user=SA
+2026-10-16T15:40:01.794+05:30  INFO 48329 --- [novapay-backend-test] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-10-16T15:40:01.795+05:30  WARN 48329 --- [novapay-backend-test] [           main] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-10-16T15:40:01.879+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+Hibernate: drop table if exists accounts cascade
+Hibernate: drop table if exists customer_profiles cascade
+Hibernate: drop table if exists payment_transactions cascade
+Hibernate: create table accounts (balance numeric(38,2) not null, currency varchar(3) not null, created_at timestamp(6) with time zone not null, id bigint generated by default as identity, version bigint, account_number varchar(20) not null unique, status varchar(20) not null, customer_id varchar(255) not null, primary key (id))
+Hibernate: create table customer_profiles (created_at timestamp(6) with time zone not null, id bigint generated by default as identity, phone_masked varchar(20) not null, customer_id varchar(50) not null unique, email varchar(100), full_name varchar(100) not null, encrypted_email varbinary(255), primary key (id))
+Hibernate: create table payment_transactions (amount numeric(38,2) not null, currency varchar(3) not null, created_at timestamp(6) with time zone not null, id bigint generated by default as identity, destination_account varchar(20) not null, payment_type varchar(20) not null, source_account varchar(20) not null, status varchar(20) not null, idempotency_key varchar(64) not null unique, transaction_reference varchar(64) not null unique, error_message varchar(255), primary key (id))
+2026-10-16T15:40:01.888+05:30  INFO 48329 --- [novapay-backend-test] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-16T15:40:02.445+05:30  INFO 48329 --- [novapay-backend-test] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-10-16T15:40:02.503+05:30  INFO 48329 --- [novapay-backend-test] [           main] c.n.b.PaymentProcessingServiceTest       : Started PaymentProcessingServiceTest in 1.179 seconds (process running for 10.798)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: insert into payment_transactions (amount,created_at,currency,destination_account,error_message,idempotency_key,payment_type,source_account,status,transaction_reference,id) values (?,?,?,?,?,?,?,?,?,?,default)
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0
+Hibernate: delete from payment_transactions where id=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: delete from accounts where id=? and version=?
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: insert into accounts (account_number,balance,created_at,currency,customer_id,status,version,id) values (?,?,?,?,?,?,?,default)
+Hibernate: select pt1_0.id,pt1_0.amount,pt1_0.created_at,pt1_0.currency,pt1_0.destination_account,pt1_0.error_message,pt1_0.idempotency_key,pt1_0.payment_type,pt1_0.source_account,pt1_0.status,pt1_0.transaction_reference from payment_transactions pt1_0 where pt1_0.idempotency_key=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: insert into payment_transactions (amount,created_at,currency,destination_account,error_message,idempotency_key,payment_type,source_account,status,transaction_reference,id) values (?,?,?,?,?,?,?,?,?,?,default)
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: update accounts set account_number=?,balance=?,currency=?,customer_id=?,status=?,version=? where id=? and version=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+Hibernate: select a1_0.id,a1_0.account_number,a1_0.balance,a1_0.created_at,a1_0.currency,a1_0.customer_id,a1_0.status,a1_0.version from accounts a1_0 where a1_0.account_number=?
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.464 s -- in com.novapay.banking.PaymentProcessingServiceTest
+[INFO] Running com.novapay.banking.ModelAndEntityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.novapay.banking.ModelAndEntityTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jacoco:0.8.12:report (report) @ novapay-backend ---
+[INFO] Loading execution data file /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/target/jacoco.exec
+[INFO] Analyzed bundle 'novapay-backend' with 9 classes
+[INFO]
+[INFO] --- jacoco:0.8.12:check (check) @ novapay-backend ---
+[INFO] Loading execution data file /Users/lovekumar/Desktop/project/novapay/project 1/app/novapay-backend/target/jacoco.exec
+[INFO] Analyzed bundle 'novapay-backend' with 9 classes
+[INFO] All coverage checks have been met.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.706 s
+[INFO] Finished at: 2026-10-16T15:40:03+05:30
+[INFO] ------------------------------------------------------------------------

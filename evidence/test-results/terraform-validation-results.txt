@@ -1,0 +1,12 @@
+================================================================================
+NovaPay Evidence: Terraform Infrastructure as Code Validation
+Executed Commands: terraform validate && terraform fmt -check
+Timestamp (UTC): 2026-10-16T10:10:30Z
+Terraform Version: Terraform v1.16.4
+================================================================================
+
+>>> Running: terraform validate
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+
+>>> Running: terraform fmt -check

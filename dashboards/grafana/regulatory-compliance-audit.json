@@ -1,0 +1,77 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "id": 103,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "NovaPay Regulatory & Compliance Governance (RBI Master Direction / PCI-DSS v4.0)",
+      "type": "row"
+    },
+    {
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "thresholds": { "mode": "absolute", "steps": [{ "value": 0, "color": "red" }, { "value": 100, "color": "green" }] } }
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 1 },
+      "id": 2,
+      "title": "Automated Compliance Gate Pass Rate",
+      "type": "stat",
+      "targets": [
+        { "expr": "sum(compliance_gates_passed_total) / sum(compliance_gates_evaluated_total) * 100", "legendFormat": "Gate Pass %" }
+      ]
+    },
+    {
+      "fieldConfig": {
+        "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "value": 0, "color": "green" }, { "value": 1, "color": "red" }] } }
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 1 },
+      "id": 3,
+      "title": "Open Critical / High Vulnerabilities",
+      "type": "stat",
+      "targets": [
+        { "expr": "sum(novapay_open_vulnerabilities{severity=~'CRITICAL|HIGH'})", "legendFormat": "Open Vulns" }
+      ]
+    },
+    {
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 1 },
+      "id": 4,
+      "title": "Audited Production Deployments (RBI 6.1)",
+      "type": "stat",
+      "targets": [
+        { "expr": "count(novapay_production_audit_records_total)", "legendFormat": "Certified Releases" }
+      ]
+    },
+    {
+      "fieldConfig": {
+        "defaults": { "unit": "short" }
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 1 },
+      "id": 5,
+      "title": "Active Regulatory Exceptions (CISO Approved)",
+      "type": "stat",
+      "targets": [
+        { "expr": "count(novapay_active_exceptions{status='active'})", "legendFormat": "Exceptions" }
+      ]
+    },
+    {
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 7 },
+      "id": 6,
+      "title": "Compliance Gate Evaluations Over Time by Category",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(rate(compliance_gate_evaluations_total{status='passed'}[1d])) by (gate_id)", "legendFormat": "{{gate_id}} - Passed" },
+        { "expr": "sum(rate(compliance_gate_evaluations_total{status='failed'}[1d])) by (gate_id)", "legendFormat": "{{gate_id}} - Failed" }
+      ]
+    }
+  ],
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["novapay", "compliance", "rbi", "pci-dss", "audit"],
+  "title": "NovaPay Regulatory - Compliance & Audit Oversight",
+  "uid": "novapay-audit-compliance"
+}

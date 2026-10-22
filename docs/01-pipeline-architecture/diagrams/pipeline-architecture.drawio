@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="pipeline-arch" name="NovaPay CI/CD Pipeline">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Stage 1: Source Integrity (GPG)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1f6feb;strokeColor=#58a6ff;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Stage 2: Build &amp; Test (Jacoco &gt;= 80%)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#238636;strokeColor=#3fb950;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="180" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Stage 3: SAST (SonarQube)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#8957e5;strokeColor=#bc8cff;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="320" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Stage 4: Container &amp; SBOM (Trivy)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d29922;strokeColor=#e3b341;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="460" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Stage 5: Contract Tests (Pact)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2ea043;strokeColor=#56d364;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="600" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Stage 6: DAST (OWASP ZAP)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#da3633;strokeColor=#f85149;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="740" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Stage 7: Compliance Policy (OPA)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bc8cff;strokeColor=#d2a8ff;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="880" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="Stage 8: Deploy &amp; Verify (Istio)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3fb950;strokeColor=#7ee787;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

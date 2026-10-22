@@ -1,0 +1,263 @@
+================================================================================
+NovaPay Evidence: Helm Chart Linting & Manifest Rendering
+Executed Commands: helm lint pipeline/helm/novapay && helm template test-release pipeline/helm/novapay
+Timestamp (UTC): 2026-10-16T10:10:39Z
+Helm Version: v4.3.0+gbec5b06
+================================================================================
+
+>>> Running: helm lint pipeline/helm/novapay
+==> Linting pipeline/helm/novapay
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+
+>>> Running: helm template test-release pipeline/helm/novapay -f pipeline/helm/novapay/values-production.yaml
+---
+# Source: novapay-backend/templates/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: test-release-pdb
+  labels:
+    app: test-release
+spec:
+  minAvailable: 4
+  selector:
+    matchLabels:
+      app: test-release
+
+---
+# Source: novapay-backend/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: novapay-service-account
+  labels:
+    app: test-release
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/novapay-production-app-role
+
+---
+# Source: novapay-backend/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: test-release-config
+  labels:
+    app: test-release
+data:
+  ENVIRONMENT: "production"
+  DEPLOYMENT_COLOR: "green"
+  DB_HOST: "novapay-prod-db.internal"
+  REDIS_HOST: "novapay-prod-redis.internal"
+
+---
+# Source: novapay-backend/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-release
+  labels:
+    app: test-release
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+    - port: 8081
+      targetPort: metrics
+      protocol: TCP
+      name: metrics
+  selector:
+    app: test-release
+
+---
+# Source: novapay-backend/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-release-green
+  labels:
+    app: test-release
+    color: green
+    version: 1.0.0
+spec:
+  selector:
+    matchLabels:
+      app: test-release
+      color: green
+  template:
+    metadata:
+      labels:
+        app: test-release
+        color: green
+        version: 1.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: novapay-service-account
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: novapay-backend
+          image: "novapay/novapay-backend:1.0.0"
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: metrics
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "production"
+            - name: APP_ENVIRONMENT
+              value: "production"
+            - name: APP_DEPLOYMENT_COLOR
+              value: "green"
+            - name: APP_VERSION
+              value: "1.0.0"
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 3
+          readinessProbe:
+            failureThreshold: 2
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 2000m
+              memory: 2048Mi
+            requests:
+              cpu: 1000m
+              memory: 1536Mi
+          volumeMounts:
+            - name: tmp-volume
+              mountPath: /app/tmp
+      volumes:
+        - name: tmp-volume
+          emptyDir: {}
+
+---
+# Source: novapay-backend/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: test-release-hpa
+  labels:
+    app: test-release
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: test-release-green
+  minReplicas: 6
+  maxReplicas: 30
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+---
+# Source: novapay-backend/templates/destinationrule.yaml
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: test-release-destinationrule
+  labels:
+    app: test-release
+spec:
+  host: test-release
+  trafficPolicy:
+    connectionPool:
+      http:
+        http1MaxPendingRequests: 100
+        maxRequestsPerConnection: 10
+      tcp:
+        maxConnections: 1024
+    outlierDetection:
+      baseEjectionTime: 30s
+      consecutive5xxErrors: 3
+      interval: 10s
+      maxEjectionPercent: 50
+    tls:
+      mode: ISTIO_MUTUAL
+  subsets:
+    - name: blue
+      labels:
+        color: blue
+    - name: green
+      labels:
+        color: green
+
+---
+# Source: novapay-backend/templates/virtualservice.yaml
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: test-release-virtualservice
+  labels:
+    app: test-release
+spec:
+  hosts:
+    - "payments.novapay.bank.internal"
+    - "upi-switch.novapay.bank.internal"
+  gateways:
+    - "mesh"
+    - "novapay-gateway"
+  http:
+    - route:
+        - destination:
+            host: test-release
+            subset: blue
+          weight: 90
+        - destination:
+            host: test-release
+            subset: green
+          weight: 10
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: "5xx,connect-failure,refused-stream"
