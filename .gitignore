@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build and IDE
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+.idea/
+*.iml
+.vscode/
+
+# Logs and databases
+*.log
+!evidence/test-results/*.log
+*.sqlite
+
+# Terraform
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+**/.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+*.bundle
+
+# Source Assessment Brief (Private/Confidential)
+493557A_DevOps-Cloud-Engineer_Zero_Downtime_CICD_Pipeline_Assessment.docx.pdf
+*Assessment*.pdf
+*assessment*.pdf
+!evidence/trc-presentation.pdf

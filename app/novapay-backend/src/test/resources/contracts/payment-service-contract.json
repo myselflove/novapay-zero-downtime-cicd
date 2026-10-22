@@ -1,0 +1,77 @@
+{
+  "consumer": {
+    "name": "NovaPay-Mobile-Banking-App"
+  },
+  "provider": {
+    "name": "NovaPay-Backend-Payment-Service"
+  },
+  "interactions": [
+    {
+      "description": "A valid UPI payment initiation request",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/payments",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "sourceAccount": "1000000001",
+          "destinationAccount": "1000000002",
+          "amount": 2500.00,
+          "currency": "INR",
+          "paymentType": "UPI",
+          "idempotencyKey": "IDEM-TEST-2026-001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "status": "SUCCESS",
+          "transactionReference": "TXN-UPI-OK",
+          "amount": 2500.00,
+          "currency": "INR",
+          "errorMessage": null
+        }
+      }
+    },
+    {
+      "description": "An invalid payment payload rejecting invalid accounts",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/payments",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "sourceAccount": "",
+          "amount": -100.00
+        }
+      },
+      "response": {
+        "status": 400
+      }
+    },
+    {
+      "description": "Health ping gateway check",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/health/ping"
+      },
+      "response": {
+        "status": 200,
+        "body": "PONG"
+      }
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "2.0.0"
+    },
+    "pact-jvm": {
+      "version": "4.6.0"
+    }
+  }
+}
