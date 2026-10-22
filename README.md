@@ -2,7 +2,7 @@
 ### Enterprise Zero-Downtime DevSecOps & Regulatory Architecture
 *High-Throughput Digital Banking Reference Platform (RBI Master Direction 2023 & PCI-DSS v4.0 Compliant)*
 
-[![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Banking%20Showcase-0070f3?style=for-the-badge&logo=vercel)](https://myselflove.github.io/novapay-zero-downtime-cicd)
+[![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Banking%20Showcase-0070f3?style=for-the-badge&logo=vercel)](https://novapay-zero-downtime-cicd-byfx.vercel.app/)
 [![GitHub Actions CI](https://img.shields.io/badge/CI%2FCD%20Pipeline-All%208%20Stages%20Passing-238636?style=for-the-badge&logo=githubactions)](https://github.com/myselflove/novapay-zero-downtime-cicd/actions)
 [![JaCoCo Coverage](https://img.shields.io/badge/JaCoCo%20Coverage-95.3%25%20Line-brightgreen?style=for-the-badge)](app/novapay-backend/)
 
@@ -18,7 +18,7 @@
 
 ## 🌟 Recruiter 1-Click Interactive Showcase
 > **No setup required!** Try the live interactive banking portal in your browser:  
-> 👉 **[Launch Live NovaPay Showcase](https://myselflove.github.io/novapay-zero-downtime-cicd)**  
+> 👉 **[Launch Live NovaPay Showcase](https://novapay-zero-downtime-cicd-byfx.vercel.app/)**  
 > *(Test simulated UPI/IMPS payments, slide Istio Canary traffic weights, and watch automated sub-60s rollbacks in real time).*
 
 ---
@@ -161,7 +161,7 @@ Eliminates table lock contention during PostgreSQL 16 schema upgrades:
 - **Email:** [`myselflovekr@gmail.com`](mailto:myselflovekr@gmail.com)
 - **GitHub:** [`@myselflove`](https://github.com/myselflove)
 - **Repository:** [`novapay-zero-downtime-cicd`](https://github.com/myselflove/novapay-zero-downtime-cicd)
-- **Live Demo:** [`https://myselflove.github.io/novapay-zero-downtime-cicd`](https://myselflove.github.io/novapay-zero-downtime-cicd)
+- **Live Demo:** [`https://novapay-zero-downtime-cicd-byfx.vercel.app/`](https://novapay-zero-downtime-cicd-byfx.vercel.app/)
 - **Regulatory Standard:** RBI Master Direction (2023), PCI-DSS v4.0, DORA Elite Tier
 
 ---
