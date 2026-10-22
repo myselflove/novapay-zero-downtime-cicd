@@ -1,0 +1,14 @@
+apiVersion: v2
+name: novapay-backend
+description: Production Helm Chart for NovaPay Digital Bank Zero-Downtime Microservice
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - banking
+  - payments
+  - zero-downtime
+  - istio
+maintainers:
+  - name: NovaPay Platform SRE Team
+    email: sre-team@novapay.bank.internal

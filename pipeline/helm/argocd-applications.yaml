@@ -1,0 +1,65 @@
+# ==============================================================================
+# NovaPay Digital Bank - ArgoCD GitOps Application Manifests
+# Staging (Automated Sync) & Production (Gated Manual/CI-Driven Sync)
+# REPOSITORY: https://github.com/myselflove/novapay-zero-downtime-cicd.git (PRIVATE)
+# NOTE: This repository is private. Argo CD requires configured repository
+# credentials (e.g., GitHub Personal Access Token or SSH Deploy Key registered via
+# 'argocd repo add' or secret 'argocd.argoproj.io/secret-type: repository')
+# before it can access and sync manifests. Live GitOps execution requires an active
+# Argo CD server and target Kubernetes cluster.
+# ==============================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: novapay-staging
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/myselflove/novapay-zero-downtime-cicd.git"
+    targetRevision: HEAD
+    path: pipeline/helm/novapay
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: novapay-staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: novapay-production
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/myselflove/novapay-zero-downtime-cicd.git"
+    targetRevision: HEAD
+    path: pipeline/helm/novapay
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-production.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: novapay-prod
+  syncPolicy:
+    # Gated release policy: automated selfHeal and prune are strictly disabled in production
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true

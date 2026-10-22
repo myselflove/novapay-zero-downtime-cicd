@@ -1,0 +1,66 @@
+# ==============================================================================
+# Staging Environment Override: values-staging.yaml
+# ==============================================================================
+replicaCount: 2
+
+image:
+  repository: ghcr.io/myselflove/novapay-zero-downtime-cicd/novapay-backend
+  pullPolicy: IfNotPresent
+  tag: "staging"
+  digest: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+probes:
+  startup:
+    httpGet:
+      path: /actuator/health/liveness
+      port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 5
+    failureThreshold: 60
+  liveness:
+    httpGet:
+      path: /actuator/health/liveness
+      port: 8080
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    failureThreshold: 5
+    timeoutSeconds: 5
+  readiness:
+    httpGet:
+      path: /actuator/health/readiness
+      port: 8080
+    initialDelaySeconds: 20
+    periodSeconds: 5
+    failureThreshold: 10
+    timeoutSeconds: 5
+
+istio:
+  enabled: true
+  virtualService:
+    hosts:
+      - "staging-payments.novapay.bank.internal"
+    trafficSplit:
+      blueWeight: 100
+      greenWeight: 0
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+env:
+  SPRING_PROFILES_ACTIVE: "test"
+  APP_ENVIRONMENT: "staging"
+  APP_DEPLOYMENT_COLOR: "blue"
+  JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp"

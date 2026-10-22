@@ -1,0 +1,133 @@
+# ==============================================================================
+# NovaPay Digital Bank - Base Helm Configuration (values.yaml)
+# Principle: Same Artifact, Environment-Specific Configuration Overrides
+# Compliance: PCI-DSS v4.0 Req 6.4 (Least Privilege), CIS Kubernetes Benchmark
+# ==============================================================================
+
+replicaCount: 3
+
+image:
+  repository: ghcr.io/myselflove/novapay-zero-downtime-cicd/novapay-backend
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+  digest: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: "novapay-backend"
+
+serviceAccount:
+  create: true
+  name: "novapay-service-account"
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/novapay-production-app-role"
+
+# Strict Zero-Trust Pod Security Context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 10001
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+  metricsPort: 8081
+
+# Kubernetes Health Probes mapped to Spring Boot Actuator
+probes:
+  startup:
+    httpGet:
+      path: /actuator/health/liveness
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 30
+  liveness:
+    httpGet:
+      path: /actuator/health/liveness
+      port: 8080
+    periodSeconds: 10
+    failureThreshold: 3
+    timeoutSeconds: 3
+  readiness:
+    httpGet:
+      path: /actuator/health/readiness
+      port: 8080
+    periodSeconds: 5
+    failureThreshold: 2
+    timeoutSeconds: 3
+
+# Compute Resources: Mandated by OPA Policy
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2048Mi
+  requests:
+    cpu: 500m
+    memory: 1024Mi
+
+# Autoscaling (HPA)
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Pod Disruption Budget: High Availability during node maintenance
+podDisruptionBudget:
+  minAvailable: 2
+
+# Istio Service Mesh Zero-Downtime Traffic Routing
+istio:
+  enabled: true
+  virtualService:
+    hosts:
+      - "payments.novapay.bank.internal"
+    gateways:
+      - "mesh"
+      - "novapay-gateway"
+    trafficSplit:
+      blueWeight: 100
+      greenWeight: 0
+  destinationRule:
+    subsets:
+      - name: blue
+        version: "1.0.0"
+      - name: green
+        version: "1.1.0"
+    trafficPolicy:
+      tls:
+        mode: ISTIO_MUTUAL # Strict mTLS between microservices
+      connectionPool:
+        tcp:
+          maxConnections: 1024
+        http:
+          http1MaxPendingRequests: 100
+          maxRequestsPerConnection: 10
+      outlierDetection:
+        consecutive5xxErrors: 3
+        interval: 10s
+        baseEjectionTime: 30s
+        maxEjectionPercent: 50
+
+# Environmental Configuration Overrides
+env:
+  SPRING_PROFILES_ACTIVE: "production"
+  APP_ENVIRONMENT: "production"
+  APP_DEPLOYMENT_COLOR: "blue"
+  DB_HOST: "novapay-prod-db.internal"
+  REDIS_HOST: "novapay-prod-redis.internal"

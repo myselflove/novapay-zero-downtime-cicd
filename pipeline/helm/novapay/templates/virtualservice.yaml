@@ -1,0 +1,32 @@
+{{- if .Values.istio.enabled }}
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: {{ .Release.Name }}-virtualservice
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  hosts:
+    {{- range .Values.istio.virtualService.hosts }}
+    - {{ . | quote }}
+    {{- end }}
+  gateways:
+    {{- range .Values.istio.virtualService.gateways }}
+    - {{ . | quote }}
+    {{- end }}
+  http:
+    - route:
+        - destination:
+            host: {{ .Release.Name }}
+            subset: blue
+          weight: {{ .Values.istio.virtualService.trafficSplit.blueWeight }}
+        - destination:
+            host: {{ .Release.Name }}
+            subset: green
+          weight: {{ .Values.istio.virtualService.trafficSplit.greenWeight }}
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: "5xx,connect-failure,refused-stream"
+{{- end }}

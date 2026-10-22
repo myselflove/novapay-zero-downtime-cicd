@@ -1,0 +1,38 @@
+# ==============================================================================
+# Production Environment Override: values-production.yaml
+# Five-Nines Availability Profile, Multi-AZ Topology, Canary Rollout Configuration
+# ==============================================================================
+replicaCount: 6
+
+autoscaling:
+  enabled: true
+  minReplicas: 6
+  maxReplicas: 30
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2048Mi
+  requests:
+    cpu: 1000m
+    memory: 1536Mi
+
+podDisruptionBudget:
+  minAvailable: 4
+
+istio:
+  enabled: true
+  virtualService:
+    hosts:
+      - "payments.novapay.bank.internal"
+      - "upi-switch.novapay.bank.internal"
+    trafficSplit:
+      blueWeight: 90
+      greenWeight: 10 # Active Canary Phase 1
+
+env:
+  SPRING_PROFILES_ACTIVE: "production"
+  APP_ENVIRONMENT: "production"
+  APP_DEPLOYMENT_COLOR: "green"

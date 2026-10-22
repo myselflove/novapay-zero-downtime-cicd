@@ -1,0 +1,23 @@
+# ==============================================================================
+# Development Environment Override: values-dev.yaml
+# ==============================================================================
+replicaCount: 1
+
+autoscaling:
+  enabled: false
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+istio:
+  enabled: false
+
+env:
+  SPRING_PROFILES_ACTIVE: "dev"
+  APP_ENVIRONMENT: "development"
+  APP_DEPLOYMENT_COLOR: "blue"

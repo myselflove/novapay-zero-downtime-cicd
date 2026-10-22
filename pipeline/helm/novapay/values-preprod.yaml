@@ -1,0 +1,33 @@
+# ==============================================================================
+# Pre-Production Environment Override: values-preprod.yaml
+# Production mirror for UAT, load testing, and RBI compliance sign-off
+# ==============================================================================
+replicaCount: 3
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2048Mi
+  requests:
+    cpu: 500m
+    memory: 1024Mi
+
+istio:
+  enabled: true
+  virtualService:
+    hosts:
+      - "preprod-payments.novapay.bank.internal"
+    trafficSplit:
+      blueWeight: 50
+      greenWeight: 50
+
+env:
+  SPRING_PROFILES_ACTIVE: "preprod"
+  APP_ENVIRONMENT: "pre-production"
+  APP_DEPLOYMENT_COLOR: "blue"

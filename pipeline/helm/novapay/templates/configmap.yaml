@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    app: {{ .Release.Name }}
+data:
+  ENVIRONMENT: {{ .Values.env.APP_ENVIRONMENT | quote }}
+  DEPLOYMENT_COLOR: {{ .Values.env.APP_DEPLOYMENT_COLOR | quote }}
+  DB_HOST: {{ .Values.env.DB_HOST | quote }}
+  REDIS_HOST: {{ .Values.env.REDIS_HOST | quote }}
