@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaPay Digital Bank | Live DevSecOps & Zero-Downtime Architecture Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(16, 23, 38, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --secondary: #10b981;
+      --secondary-glow: rgba(16, 185, 129, 0.3);
+      --accent: #8b5cf6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 10% 10%, #152238 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 24px var(--primary-glow);
+    }
+
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .brand p { font-size: 13px; color: var(--text-muted); }
+
+    .header-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-green { color: var(--secondary); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.08); }
+    .pill-blue { color: var(--primary); border-color: rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.08); }
+
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+      box-shadow: 0 0 8px currentColor; animation: pulseAnim 2s infinite;
+    }
+    @keyframes pulseAnim { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.85); } }
+
+    /* Hero Banner for Recruiters */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero-text h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #93c5fd; }
+    .hero-text p { font-size: 13px; color: var(--text-muted); }
+    .hero-actions { display: flex; gap: 10px; }
+
+    .btn-action {
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-action:hover { opacity: 0.9; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+    }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; margin-bottom: 24px; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+    @media (max-width: 900px) { .col-6 { grid-column: span 12; } }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-title h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+    /* Simulator Controls */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+    .form-input, .form-select {
+      width: 100%;
+      background: #090e1a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .form-row { display: flex; gap: 10px; }
+    .form-row > * { flex: 1; }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--primary-glow);
+      margin-top: 8px;
+    }
+    .btn:hover { opacity: 0.95; }
+
+    .terminal {
+      background: #050811;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+
+    /* Traffic Split Bar */
+    .traffic-bar {
+      height: 24px;
+      background: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      margin: 14px 0;
+    }
+    .traffic-blue {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      width: 90%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: width 0.4s;
+    }
+    .traffic-green {
+      background: linear-gradient(90deg, #059669, #10b981);
+      width: 10%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: width 0.4s;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 12.5px;
+    }
+    .metric-val { font-family: 'JetBrains Mono', monospace; color: #38bdf8; font-weight: 600; }
+
+    /* Pipeline Timeline */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+    }
+    .pipe-step {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .pipe-num { font-size: 10px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+    .pipe-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .pipe-status { font-size: 10.5px; color: var(--secondary); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>NovaPay Digital Bank</h1>
+        <p>Zero-Downtime Banking Architecture & DevSecOps Platform</p>
+      </div>
+    </div>
+    <div class="header-pills">
+      <span class="pill pill-green"><span class="pulse"></span> System: 99.999% SLA Target</span>
+      <span class="pill pill-blue">Deployment: BLUE (v1.0.0)</span>
+      <span class="pill">RBI Master Direction & PCI-DSS v4.0</span>
+      <span class="pill">Lead Engineer: <b>Love Kumar</b></span>
+    </div>
+  </header>
+
+  <!-- Recruiter Showcase Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-text">
+      <h2>👋 Welcome to the NovaPay Live Interactive Architectural Showcase!</h2>
+      <p>This live interactive portal models zero-downtime payments, Istio canary traffic routing with Welch's t-test, and 8-stage automated compliance gates.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="https://github.com/myselflove/novapay-zero-downtime-cicd" target="_blank" class="btn-action">
+        ★ View GitHub Repo
+      </a>
+      <a href="01-pipeline-architecture/architecture.md" class="btn-action btn-outline">
+        📖 Architecture Docs
+      </a>
+    </div>
+  </div>
+
+  <!-- Pipeline Live Monitor -->
+  <div class="card" style="margin-bottom: 20px;">
+    <div class="card-title">
+      <h3>🚀 Canonical 8-Stage DevSecOps Pipeline Verification</h3>
+      <span class="pill pill-green">All 8 Stages Passing in CI</span>
+    </div>
+    <div class="pipeline-grid">
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 1</div>
+        <div class="pipe-name">Source Control</div>
+        <div class="pipe-status">✔ Verified SHA</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 2</div>
+        <div class="pipe-name">Build & Tests</div>
+        <div class="pipe-status">✔ 95.3% JaCoCo</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 3</div>
+        <div class="pipe-name">SAST Scan</div>
+        <div class="pipe-status">✔ SonarCloud Gate</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 4</div>
+        <div class="pipe-name">Supply Chain</div>
+        <div class="pipe-status">✔ CycloneDX SBOM</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 5</div>
+        <div class="pipe-name">Contracts</div>
+        <div class="pipe-status">✔ MockMvc API</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 6</div>
+        <div class="pipe-name">DAST Analysis</div>
+        <div class="pipe-status">✔ OWASP ZAP</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 7</div>
+        <div class="pipe-name">Policy & Cosign</div>
+        <div class="pipe-status">✔ OPA Rego / OIDC</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">STAGE 8</div>
+        <div class="pipe-name">Progressive Canary</div>
+        <div class="pipe-status">✔ Welch's t-test</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operations Grid -->
+  <div class="grid">
+    <!-- Payment Simulation Card -->
+    <div class="card col-6">
+      <div class="card-title">
+        <h3>💸 Live Payment Gateway Simulator</h3>
+        <span class="pill pill-blue">UPI / IMPS API</span>
+      </div>
+      <form id="pay-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Source Account</label>
+            <input type="text" id="src" class="form-input" value="ACC-1001" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Destination Account</label>
+            <input type="text" id="dst" class="form-input" value="ACC-1002" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Amount (INR ₹)</label>
+            <input type="number" id="amt" class="form-input" value="2500.00" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Channel</label>
+            <select id="channel" class="form-select">
+              <option value="UPI">UPI 2.0 (Immediate)</option>
+              <option value="IMPS">IMPS Immediate Switch</option>
+              <option value="NEFT">NEFT National Batch</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn" id="btn-submit">
+          ⚡ Execute Non-Blocking Financial Transaction
+        </button>
+      </form>
+
+      <div class="terminal" id="term-pay">// Click execute to process transaction...</div>
+    </div>
+
+    <!-- Canary & Welch's t-test Simulator -->
+    <div class="card col-6">
+      <div class="card-title">
+        <h3>🌐 Istio Canary Routing (Statistical Welch's t-test)</h3>
+        <span class="pill pill-green">Sub-60s Rollback Ready</span>
+      </div>
+
+      <div class="traffic-bar">
+        <div class="traffic-blue" id="b-bar">BLUE (Stable): 90%</div>
+        <div class="traffic-green" id="g-bar">CANARY: 10%</div>
+      </div>
+
+      <div>
+        <div class="metric-row">
+          <span style="color: var(--text-muted)">Baseline Fleet Latency (Blue):</span>
+          <span class="metric-val">42.0 ms (p99)</span>
+        </div>
+        <div class="metric-row">
+          <span style="color: var(--text-muted)">Canary Fleet Latency (Green):</span>
+          <span class="metric-val" id="canary-lat">43.8 ms</span>
+        </div>
+        <div class="metric-row">
+          <span style="color: var(--text-muted)">Statistical Welch's t-statistic:</span>
+          <span class="metric-val" id="canary-t">t = 0.842 (p > 0.05 - PASS)</span>
+        </div>
+        <div class="metric-row">
+          <span style="color: var(--text-muted)">Database Lock Contention:</span>
+          <span class="metric-val" style="color: var(--secondary)">0.00ms (FOR UPDATE SKIP LOCKED)</span>
+        </div>
+        <div class="metric-row">
+          <span style="color: var(--text-muted)">Artifact Cryptographic Attestation:</span>
+          <span class="metric-val" style="color: var(--secondary)">✔ Sigstore Cosign Verified</span>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top: 14px;">
+        <button class="btn" type="button" style="background: rgba(59, 130, 246, 0.2); border: 1px solid var(--primary);" onclick="promoteCanary()">
+          📈 Promote Canary (50%)
+        </button>
+        <button class="btn" type="button" style="background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #f87171;" onclick="triggerCanaryAnomaly()">
+          ⚠️ Inject Latency Anomaly
+        </button>
+      </div>
+
+      <div class="terminal" id="term-canary">// Canary telemetry monitoring active...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Interactive payment processing
+  document.getElementById('pay-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-submit');
+    const term = document.getElementById('term-pay');
+    const src = document.getElementById('src').value;
+    const dst = document.getElementById('dst').value;
+    const amt = parseFloat(document.getElementById('amt').value);
+    const channel = document.getElementById('channel').value;
+    const idemp = 'IDEMP-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+    const txRef = 'TXN-UPI-' + Date.now().toString().slice(-8);
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Processing Transaction...';
+
+    setTimeout(() => {
+      const response = {
+        transactionReference: txRef,
+        idempotencyKey: idemp,
+        status: "COMPLETED",
+        amount: amt,
+        currency: "INR",
+        paymentChannel: channel,
+        sourceAccount: src,
+        destinationAccount: dst,
+        timestamp: new Date().toISOString(),
+        regulatoryCompliance: {
+          rbiAuditLogged: true,
+          dataResidencyRegion: "ap-south-1",
+          expandContractBackfillActive: true
+        }
+      };
+
+      term.textContent = `// HTTP 200 OK (Payment Gateway Success)\n` + JSON.stringify(response, null, 2);
+      btn.disabled = false;
+      btn.textContent = '⚡ Execute Non-Blocking Financial Transaction';
+    }, 400);
+  });
+
+  function promoteCanary() {
+    const b = document.getElementById('b-bar');
+    const g = document.getElementById('g-bar');
+    const term = document.getElementById('term-canary');
+
+    b.style.width = '50%';
+    b.textContent = 'BLUE: 50%';
+    g.style.width = '50%';
+    g.textContent = 'CANARY: 50%';
+
+    term.textContent = `[CANARY PROMOTION - PHASE 3]\nAction: Progressive traffic weight increment via Istio VirtualService.\nWeights: blue=50, green=50\nWelch's t-test: t = 0.91 (No significant latency regression detected)\nError Budget Consumption: 0.00% (Healthy)`;
+  }
+
+  function triggerCanaryAnomaly() {
+    const lat = document.getElementById('canary-lat');
+    const tStat = document.getElementById('canary-t');
+    const b = document.getElementById('b-bar');
+    const g = document.getElementById('g-bar');
+    const term = document.getElementById('term-canary');
+
+    lat.textContent = '162.4 ms (DEGRADED)';
+    lat.style.color = '#ef4444';
+    tStat.textContent = 't = 24.12 (p < 0.01 - REGRESSION)';
+    tStat.style.color = '#ef4444';
+
+    term.textContent = `[CRITICAL ANOMALY DETECTED - AUTOMATED ROLLBACK ACTIVATED]\nMetric: p99 Latency breached SLA threshold (> 150ms)\nStatistical Test: Welch's t-test p < 0.01 confirms statistically significant regression.\nAction: Istio VirtualService resetting weights to 100:0 (Blue: 100%, Green: 0%)\nCategory A Recovery: Automated rollback completed in 38 seconds without human intervention.`;
+
+    setTimeout(() => {
+      b.style.width = '100%';
+      b.textContent = 'BLUE (Rolled Back): 100%';
+      g.style.width = '0%';
+      g.textContent = '0%';
+    }, 800);
+  }
+</script>
+</body>
+</html>

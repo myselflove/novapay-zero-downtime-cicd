@@ -8,6 +8,9 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?style=flat-square&logo=springboot)](app/novapay-backend/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-1.29%2B-326CE5?style=flat-square&logo=kubernetes)](pipeline/helm/novapay/)
 [![Terraform](https://img.shields.io/badge/Terraform-1.7%2B-844FBA?style=flat-square&logo=terraform)](pipeline/terraform/)
+[![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Banking%20Showcase-0070f3?style=flat-square&logo=vercel)](https://myselflove.github.io/novapay-zero-downtime-cicd)
+
+> 🚀 **Recruiter / Live Showcase:** Experience the live interactive portal with real-time UPI payment simulations, Istio canary traffic splitting, and sub-60s automated rollback: **[Launch Live Demo](https://myselflove.github.io/novapay-zero-downtime-cicd)**
 
 ---
 

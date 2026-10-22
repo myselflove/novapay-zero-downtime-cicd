@@ -8,7 +8,7 @@ This document provides a comprehensive roadmap for presenting **NovaPay Digital 
 ## 1. Resume Entry (Copy-Paste Ready)
 
 ### Project Title
-**NovaPay: Zero-Downtime Banking DevSecOps Pipeline & Regulatory Architecture**  
+**NovaPay: Zero-Downtime Banking DevSecOps Pipeline & Regulatory Architecture** | [Live Demo](https://myselflove.github.io/novapay-zero-downtime-cicd) | [GitHub](https://github.com/myselflove/novapay-zero-downtime-cicd)  
 *Tech Stack: Kubernetes, Istio Service Mesh, Argo CD, Terraform, AWS EKS, OPA Rego, Docker, GitHub Actions, Flyway, PostgreSQL 16, Python*
 
 ### Bullet Points

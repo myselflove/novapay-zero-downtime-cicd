@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "outputDirectory": "docs",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}
