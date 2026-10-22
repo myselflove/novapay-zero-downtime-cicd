@@ -268,35 +268,6 @@
     .pipe-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
     .pipe-status { font-size: 10.5px; color: var(--secondary); font-weight: 500; }
 
-    /* Interview Pitch Section */
-    .pitch-section {
-      background: rgba(30, 41, 59, 0.4);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 24px;
-    }
-    .pitch-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .pitch-header h3 { font-size: 15px; font-weight: 700; color: #93c5fd; }
-    .pitch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      font-size: 13px;
-    }
-    .pitch-box {
-      background: rgba(11, 15, 25, 0.6);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .pitch-box b { color: #f8fafc; display: block; margin-bottom: 4px; }
-    .pitch-box p { color: var(--text-muted); font-size: 12.5px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -506,32 +477,6 @@
       <div style="margin-top: 14px;">
         <label class="form-label">Canary Pod Metadata & Telemetry:</label>
         <div class="terminal" id="version-output">// Live pod telemetry will display here</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- How to Explain in Interviews - Interactive Pitch Guide -->
-  <div class="pitch-section">
-    <div class="pitch-header">
-      <span style="font-size: 20px;">🎙️</span>
-      <h3>How to Pitch & Showcase This Screen in DevOps Interviews</h3>
-    </div>
-    <div class="pitch-grid">
-      <div class="pitch-box">
-        <b>1. Zero-Downtime Payment Transfers</b>
-        <p>Explain how incoming transactions are processed atomically with idempotency keys and without database lock contention using the Flyway Expand-Contract pattern.</p>
-      </div>
-      <div class="pitch-box">
-        <b>2. Statistical Welch's t-test Canary</b>
-        <p>Explain why fixed 10% thresholds fail during diurnal traffic bursts, and how Welch's t-test compares latency distributions with 95% statistical confidence.</p>
-      </div>
-      <div class="pitch-box">
-        <b>3. Automated &lt; 45s Recovery</b>
-        <p>Demonstrate the "Trigger Anomaly" button: Prometheus Alertmanager detects regression and resets Istio VirtualService weights in under 45 seconds.</p>
-      </div>
-      <div class="pitch-box">
-        <b>4. Regulatory Gating & Supply Chain</b>
-        <p>Highlight the 8 pipeline stages: OPA Rego enforces Indian data localization (`ap-south-1`) and Sigstore Cosign signs images via GitHub OIDC.</p>
       </div>
     </div>
   </div>
