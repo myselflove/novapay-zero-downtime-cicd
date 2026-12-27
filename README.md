@@ -3,11 +3,11 @@
 *High-Throughput Digital Banking Reference Platform (RBI Master Direction 2023 & PCI-DSS v4.0 Compliant)*
 
 [![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Banking%20Showcase-0070f3?style=for-the-badge&logo=vercel)](https://novapay-zero-downtime-cicd-byfx.vercel.app/)
-[![GitHub Actions CI](https://img.shields.io/badge/CI%2FCD%20Pipeline-All%208%20Stages%20Passing-238636?style=for-the-badge&logo=githubactions)](https://github.com/myselflove/novapay-zero-downtime-cicd/actions)
+[![GitHub Actions CI](https://github.com/myselflove/novapay-zero-downtime-cicd/actions/workflows/ci-pipeline.yml/badge.svg)](https://github.com/myselflove/novapay-zero-downtime-cicd/actions/workflows/ci-pipeline.yml)
 [![JaCoCo Coverage](https://img.shields.io/badge/JaCoCo%20Coverage-95.3%25%20Line-brightgreen?style=for-the-badge)](app/novapay-backend/)
 
 [![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-007396?style=flat-square&logo=openjdk)](app/novapay-backend/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=flat-square&logo=springboot)](app/novapay-backend/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-6DB33F?style=flat-square&logo=springboot)](app/novapay-backend/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-1.29%2B-326CE5?style=flat-square&logo=kubernetes)](pipeline/helm/novapay/)
 [![Istio](https://img.shields.io/badge/Service%20Mesh-Istio%201.21-466BB0?style=flat-square&logo=istio)](pipeline/helm/novapay/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform%201.7%2B-844FBA?style=flat-square&logo=terraform)](pipeline/terraform/)
@@ -167,4 +167,4 @@ Eliminates table lock contention during PostgreSQL 16 schema upgrades:
 ---
 
 ## 📄 License
-This reference architecture is licensed under the Apache License 2.0.
+This reference architecture is licensed under the [Apache License 2.0](LICENSE).

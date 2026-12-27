@@ -21,6 +21,9 @@ RUN chmod +x ./mvnw && ./mvnw clean package -DskipTests=true
 # Runtime Stage
 FROM eclipse-temurin:21-jre-alpine AS runner
 
+# Security: Apply latest Alpine OS security patches without retaining package cache
+RUN apk upgrade --no-cache
+
 # Security: Create unprivileged system group & user (UID/GID 10001)
 RUN addgroup -g 10001 -S novapay && \
     adduser -u 10001 -S novapay -G novapay
@@ -37,6 +40,9 @@ COPY --from=builder /workspace/target/*.jar /app/app.jar
 USER 10001:10001
 
 EXPOSE 8080 8081
+
+# Default container HTTP port matches EXPOSE, Kubernetes Service, and CI smoke probes.
+ENV SERVER_PORT=8080
 
 # Production JVM Performance & Security Flags
 ENV JAVA_OPTS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
