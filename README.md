@@ -7,7 +7,7 @@
 [![JaCoCo Coverage](https://img.shields.io/badge/JaCoCo%20Coverage-95.3%25%20Line-brightgreen?style=for-the-badge)](app/novapay-backend/)
 
 [![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-007396?style=flat-square&logo=openjdk)](app/novapay-backend/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=flat-square&logo=springboot)](app/novapay-backend/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-6DB33F?style=flat-square&logo=springboot)](app/novapay-backend/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-1.29%2B-326CE5?style=flat-square&logo=kubernetes)](pipeline/helm/novapay/)
 [![Istio](https://img.shields.io/badge/Service%20Mesh-Istio%201.21-466BB0?style=flat-square&logo=istio)](pipeline/helm/novapay/)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform%201.7%2B-844FBA?style=flat-square&logo=terraform)](pipeline/terraform/)
