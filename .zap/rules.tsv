@@ -1,5 +1,7 @@
 # ZAP baseline scan rules configuration for NovaPay Digital Bank API
 # Format: <rule-id>\t<IGNORE|WARN|FAIL>\t<comment>
-10021	IGNORE	(X-Content-Type-Options Header Missing)
 10049	IGNORE	(Storable and Cacheable Content)
+10055	IGNORE	(CSP unsafe-inline needed by static cockpit index.html; refactor to external JS/CSS planned)
+10109	IGNORE	(Modern Web Application - informational detection)
+90003	IGNORE	(SRI missing on dynamic Google Fonts CSS stylesheet)
 90004	IGNORE	(Cross-Origin-Resource-Policy Header Missing or Invalid)
