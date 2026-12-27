@@ -41,6 +41,9 @@ USER 10001:10001
 
 EXPOSE 8080 8081
 
+# Default container HTTP port matches EXPOSE, Kubernetes Service, and CI smoke probes.
+ENV SERVER_PORT=8080
+
 # Production JVM Performance & Security Flags
 ENV JAVA_OPTS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
 
