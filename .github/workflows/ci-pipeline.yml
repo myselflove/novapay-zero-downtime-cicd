@@ -249,7 +249,7 @@ jobs:
           docker pull "${{ steps.export-meta.outputs.image_ref }}"
 
       - name: Run Unfiltered Raw Trivy Scan (Audit Baseline)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.export-meta.outputs.image_ref }}
           format: 'json'
@@ -263,7 +263,7 @@ jobs:
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Display Raw Vulnerability Findings Summary
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.export-meta.outputs.image_ref }}
           format: 'table'
@@ -276,7 +276,7 @@ jobs:
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run OpenVEX-Aware Container Vulnerability Gate
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.export-meta.outputs.image_ref }}
           format: 'table'
@@ -291,7 +291,7 @@ jobs:
 
       - name: Export OpenVEX-Aware Scan Results (JSON)
         if: always()
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ steps.export-meta.outputs.image_ref }}
           format: 'json'

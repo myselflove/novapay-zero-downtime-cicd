@@ -3,7 +3,7 @@
 *High-Throughput Digital Banking Reference Platform (RBI Master Direction 2023 & PCI-DSS v4.0 Compliant)*
 
 [![Live Interactive Demo](https://img.shields.io/badge/Live%20Demo-Interactive%20Banking%20Showcase-0070f3?style=for-the-badge&logo=vercel)](https://novapay-zero-downtime-cicd-byfx.vercel.app/)
-[![GitHub Actions CI](https://img.shields.io/badge/CI%2FCD%20Pipeline-All%208%20Stages%20Passing-238636?style=for-the-badge&logo=githubactions)](https://github.com/myselflove/novapay-zero-downtime-cicd/actions)
+[![GitHub Actions CI](https://github.com/myselflove/novapay-zero-downtime-cicd/actions/workflows/ci-pipeline.yml/badge.svg)](https://github.com/myselflove/novapay-zero-downtime-cicd/actions/workflows/ci-pipeline.yml)
 [![JaCoCo Coverage](https://img.shields.io/badge/JaCoCo%20Coverage-95.3%25%20Line-brightgreen?style=for-the-badge)](app/novapay-backend/)
 
 [![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-007396?style=flat-square&logo=openjdk)](app/novapay-backend/)
@@ -167,4 +167,4 @@ Eliminates table lock contention during PostgreSQL 16 schema upgrades:
 ---
 
 ## 📄 License
-This reference architecture is licensed under the Apache License 2.0.
+This reference architecture is licensed under the [Apache License 2.0](LICENSE).
